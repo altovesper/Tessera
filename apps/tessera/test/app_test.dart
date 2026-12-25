@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tessera/console/shell.dart';
 import 'package:tessera/main.dart';
+import 'package:tessera/phone/scan.dart';
 import 'package:tessera/phone/scenario.dart';
 import 'package:tessera_data/tessera_data.dart';
 
@@ -134,6 +135,39 @@ void main() {
     expect(find.text('Dewi Larasati'), findsNothing);
     await scan(tester, 'Absen masuk');
     expect(find.text('Dewi Larasati'), findsWidgets);
+    await close(tester);
+  });
+
+  for (final width in const [1024.0, 1440.0]) {
+    testWidgets('the account menu shows sign out switched off at ${width.round()}', (tester) async {
+      await open(tester, '/console/today', Size(width, 900));
+      await tester.tap(find.text('MK'));
+      await settle(tester);
+      final button = find.ancestor(of: find.text('Keluar'), matching: find.byType(MenuItemButton));
+      expect(tester.widget<MenuItemButton>(button).onPressed, isNull);
+      expect(find.text('Hendra Wibisono'), findsOneWidget);
+      await close(tester);
+    });
+  }
+
+  testWidgets('a camera that will not open can fall back to the simulation', (tester) async {
+    await open(tester, '/m', const Size(390, 844));
+    tester
+        .state<NavigatorState>(find.byType(Navigator).last)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => const ScanPage(scenario: Scenario.own, live: true),
+          ),
+        );
+    await settle(tester);
+    expect(find.text('Kamera belum menyala'), findsOneWidget);
+    await tester.tap(find.text('Pakai simulasi'));
+    await settle(tester);
+    expect(find.text('Kamera simulasi'), findsOneWidget);
+    for (var i = 0; i < 90; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Lihat tanda terima'), findsOneWidget);
     await close(tester);
   });
 

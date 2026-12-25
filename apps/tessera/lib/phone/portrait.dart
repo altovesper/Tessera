@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -187,4 +188,43 @@ class RoomPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(RoomPainter old) => false;
+}
+
+/// The visitor's own camera, laid in the same coarse tiles as the sample face.
+class LensPainter extends CustomPainter {
+  const LensPainter(this.picture);
+  final ui.Image? picture;
+
+  static const cols = 60;
+  static const rows = 130;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final image = picture;
+    if (image == null) return;
+    // Square tiles that cover the view, with the face kept near the eye line.
+    final cell = math.max(size.width / cols, size.height / rows);
+    final origin = Offset((size.width - cols * cell) / 2, 0);
+    canvas
+      ..clipRect(Offset.zero & size)
+      ..drawImageRect(
+        image,
+        Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+        origin & Size(cols * cell, rows * cell),
+        Paint()..filterQuality = FilterQuality.none,
+      );
+    final gap = Paint()
+      ..color = const Color(0x66101C2E)
+      ..strokeWidth = 1;
+    for (var i = 0; i <= cols; i++) {
+      final x = origin.dx + i * cell;
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gap);
+    }
+    for (var j = 0; j * cell <= size.height; j++) {
+      canvas.drawLine(Offset(0, j * cell), Offset(size.width, j * cell), gap);
+    }
+  }
+
+  @override
+  bool shouldRepaint(LensPainter old) => old.picture != picture;
 }

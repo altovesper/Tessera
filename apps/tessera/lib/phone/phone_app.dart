@@ -6,6 +6,8 @@ import 'package:tessera_core/tessera_core.dart';
 import 'package:tessera_data/tessera_data.dart';
 
 import '../labels.dart';
+import '../platform/front_page.dart';
+import '../platform/lens.dart';
 import '../receipt.dart';
 import '../scope.dart';
 import '../theme.dart';
@@ -112,10 +114,12 @@ class _Home extends StatelessWidget {
   final Scenario scenario;
   final ValueChanged<Scenario> onScenario;
 
-  Future<void> _scan(BuildContext context) async {
-    final record = await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<AttemptRecord>(builder: (_) => ScanPage(scenario: scenario)));
+  Future<void> _scan(BuildContext context, {bool live = false}) async {
+    final record = await Navigator.of(context).push(
+      MaterialPageRoute<AttemptRecord>(
+        builder: (_) => ScanPage(scenario: scenario, live: live),
+      ),
+    );
     if (record == null || !context.mounted) return;
     await _push(context, ReceiptPage(record: record, fresh: true));
   }
@@ -358,6 +362,12 @@ class _Home extends StatelessWidget {
                   icon: const Icon(LucideIcons.scanFace, size: 22),
                   label: Text(mine.isEmpty ? 'Absen masuk' : 'Coba lagi'),
                 ),
+                if (Lens.available)
+                  TextButton.icon(
+                    onPressed: () => _scan(context, live: true),
+                    icon: const Icon(LucideIcons.camera, size: 19),
+                    label: const Text('Coba dengan kameraku'),
+                  ),
                 if (!store.faceRequired(me.division))
                   TextButton(
                     onPressed: () {
@@ -734,6 +744,10 @@ class _MePage extends StatelessWidget {
               style: T.body,
             ),
           ),
+          if (hasFrontPage) ...[
+            const SizedBox(height: 16),
+            const OutlinedButton(onPressed: openFrontPage, child: Text('Ke halaman depan')),
+          ],
         ],
       ),
     );
