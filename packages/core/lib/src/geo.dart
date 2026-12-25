@@ -7,8 +7,7 @@ final class LatLng {
   final double lng;
 
   @override
-  bool operator ==(Object other) =>
-      other is LatLng && other.lat == lat && other.lng == lng;
+  bool operator ==(Object other) => other is LatLng && other.lat == lat && other.lng == lng;
 
   @override
   int get hashCode => Object.hash(lat, lng);
@@ -25,7 +24,8 @@ double _rad(double deg) => deg * math.pi / 180;
 double haversineM(LatLng a, LatLng b) {
   final dLat = _rad(b.lat - a.lat);
   final dLng = _rad(b.lng - a.lng);
-  final h = math.pow(math.sin(dLat / 2), 2) +
+  final h =
+      math.pow(math.sin(dLat / 2), 2) +
       math.cos(_rad(a.lat)) * math.cos(_rad(b.lat)) * math.pow(math.sin(dLng / 2), 2);
   return 2 * _earthRadiusM * math.asin(math.min(1, math.sqrt(h)));
 }
@@ -51,8 +51,8 @@ final class CircleFence extends Geofence {
 
 final class PolygonFence extends Geofence {
   PolygonFence(List<LatLng> vertices)
-      : vertices = List.unmodifiable(vertices),
-        assert(vertices.length >= 3, 'a polygon needs three vertices');
+    : vertices = List.unmodifiable(vertices),
+      assert(vertices.length >= 3, 'a polygon needs three vertices');
   final List<LatLng> vertices;
 
   @override
@@ -66,7 +66,8 @@ final class PolygonFence extends Geofence {
     var inside = false;
     for (var i = 0, j = vertices.length - 1; i < vertices.length; j = i++) {
       final a = vertices[i], b = vertices[j];
-      final crosses = (a.lat > p.lat) != (b.lat > p.lat) &&
+      final crosses =
+          (a.lat > p.lat) != (b.lat > p.lat) &&
           p.lng < (b.lng - a.lng) * (p.lat - a.lat) / (b.lat - a.lat) + a.lng;
       if (crosses) inside = !inside;
     }
@@ -76,10 +77,8 @@ final class PolygonFence extends Geofence {
   // Project to a local equirectangular plane around p so edge distances are in metres.
   double _distanceToEdgesM(LatLng p) {
     final cosLat = math.cos(_rad(p.lat));
-    (double, double) local(LatLng q) => (
-          _rad(q.lng - p.lng) * cosLat * _earthRadiusM,
-          _rad(q.lat - p.lat) * _earthRadiusM,
-        );
+    (double, double) local(LatLng q) =>
+        (_rad(q.lng - p.lng) * cosLat * _earthRadiusM, _rad(q.lat - p.lat) * _earthRadiusM);
     var best = double.infinity;
     for (var i = 0, j = vertices.length - 1; i < vertices.length; j = i++) {
       final (ax, ay) = local(vertices[j]);

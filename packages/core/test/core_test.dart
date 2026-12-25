@@ -18,20 +18,19 @@ AttemptInput face({
   int completed = 2,
   double spoof = 0.95,
   double match = 0.52,
-}) =>
-    AttemptInput(
-      direction: Direction.checkIn,
-      method: Method.face,
-      location: LocationSample(position: position, accuracyM: accuracy, mocked: mocked),
-      deviceIntegrityOk: integrity,
-      liveness: LivenessOutcome(
-        challenges: const [LivenessChallenge.blink, LivenessChallenge.turnLeft],
-        completed: completed,
-        durationMs: 3400,
-      ),
-      passiveLivenessScore: spoof,
-      faceMatchScore: match,
-    );
+}) => AttemptInput(
+  direction: Direction.checkIn,
+  method: Method.face,
+  location: LocationSample(position: position, accuracyM: accuracy, mocked: mocked),
+  deviceIntegrityOk: integrity,
+  liveness: LivenessOutcome(
+    challenges: const [LivenessChallenge.blink, LivenessChallenge.turnLeft],
+    completed: completed,
+    durationMs: 3400,
+  ),
+  passiveLivenessScore: spoof,
+  faceMatchScore: match,
+);
 
 void main() {
   group('geo', () {
@@ -83,10 +82,14 @@ void main() {
     });
 
     test('outside the area stops early and says how far', () {
-      final v = evaluate(input: face(position: north(hq, 240)), site: site, policy: policy);
+      final v = evaluate(
+        input: face(position: north(hq, 240)),
+        site: site,
+        policy: policy,
+      );
       expect(v.decision, Decision.rejected);
       expect(v.reasonCode, 'outside_geofence');
-      expect(v.headline, 'Kamu 140 m di luar area Kantor Pusat Kuningan.');
+      expect(v.headline, '140 m di luar area Kantor Pusat Kuningan.');
       expect(v.checks.where((c) => c.result == CheckResult.skipped), hasLength(4));
     });
 
@@ -161,7 +164,11 @@ void main() {
     test('raising the threshold reports newly reviewed and rejected attempts', () {
       const current = Policy();
       final next = current.copyWith(faceMatchThreshold: 0.45, faceReviewFloor: 0.38);
-      final r = previewThreshold(scores: const [0.60, 0.40, 0.36, 0.31, 0.20], current: current, next: next);
+      final r = previewThreshold(
+        scores: const [0.60, 0.40, 0.36, 0.31, 0.20],
+        current: current,
+        next: next,
+      );
       expect(r.total, 5);
       expect(r.newlyReview, 1); // 0.40
       expect(r.newlyRejected, 2); // 0.36, 0.31

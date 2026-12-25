@@ -58,16 +58,16 @@ String _cell(Object v) {
 }
 
 String recapCsv(Iterable<Recap> rows) => [
-      'Kode,Nama,Divisi,Hadir,Terlambat,Izin,Alfa,Menit terlambat',
-      for (final r in rows)
-        [
-          r.employee.code,
-          r.employee.name,
-          r.employee.division,
-          r.present,
-          r.late,
-          r.leave,
-          r.absent,
-          r.lateMinutes,
-        ].map(_cell).join(','),
-    ].join('\r\n');
+  'Kode,Nama,Divisi,Hadir,Terlambat,Izin,Alfa,Menit terlambat',
+  for (final r in rows)
+    [
+      r.employee.code,
+      r.employee.name,
+      r.employee.division,
+      r.present,
+      r.late,
+      r.leave,
+      r.absent,
+      r.lateMinutes,
+    ].map(_cell).join(','),
+].join('\r\n');

@@ -29,8 +29,10 @@ void main() {
     expect(a.employees, hasLength(64));
     expect(a.employees.map((e) => e.code).toSet(), hasLength(64));
     expect(a.employees.map((e) => e.name).toSet(), hasLength(64));
-    expect(a.attempts.map((x) => '${x.id}${x.at}${x.verdict.reasonCode}'),
-        b.attempts.map((x) => '${x.id}${x.at}${x.verdict.reasonCode}'));
+    expect(
+      a.attempts.map((x) => '${x.id}${x.at}${x.verdict.reasonCode}'),
+      b.attempts.map((x) => '${x.id}${x.at}${x.verdict.reasonCode}'),
+    );
   });
 
   test('the morning fills up as the clock runs', () {
@@ -63,8 +65,10 @@ void main() {
 
   test('warehouse staff cannot use the button until HR allows it', () {
     final input = inputFor(store, method: Method.button);
-    expect(store.submit(demoEmployeeCode, input, device: 'Browser').verdict.reasonCode,
-        'face_required');
+    expect(
+      store.submit(demoEmployeeCode, input, device: 'Browser').verdict.reasonCode,
+      'face_required',
+    );
     store.setFaceRequired('Operasional Gudang', false, actor: 'Maya');
     expect(store.submit(demoEmployeeCode, input, device: 'Browser').accepted, isTrue);
   });
@@ -98,7 +102,15 @@ void main() {
 
   test('csv quotes commas and defuses formulas', () {
     const e = Employee(
-        code: '=1+1', name: 'A, "B"', division: 'X', siteId: 'kng', shift: officeShift);
-    expect(recapCsv([Recap.of(e, const [])]).split('\r\n').last, startsWith('\'=1+1,"A, ""B""",X,0'));
+      code: '=1+1',
+      name: 'A, "B"',
+      division: 'X',
+      siteId: 'kng',
+      shift: officeShift,
+    );
+    expect(
+      recapCsv([Recap.of(e, const [])]).split('\r\n').last,
+      startsWith('\'=1+1,"A, ""B""",X,0'),
+    );
   });
 }

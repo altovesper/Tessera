@@ -78,7 +78,11 @@ final class LocationSample {
 }
 
 final class LivenessOutcome {
-  const LivenessOutcome({required this.challenges, required this.completed, required this.durationMs});
+  const LivenessOutcome({
+    required this.challenges,
+    required this.completed,
+    required this.durationMs,
+  });
   final List<LivenessChallenge> challenges;
   final int completed;
   final int durationMs;

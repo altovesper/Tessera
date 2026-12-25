@@ -75,11 +75,12 @@ final class AttendanceStore {
 
   /// Face scores of the past week, for the threshold preview.
   List<double> get recentFaceScores => [
-        for (final a in attempts())
-          if (a.verdict.checks.any(
-              (c) => c.kind == CheckKind.faceMatch && c.result != CheckResult.skipped))
-            a.input.faceMatchScore!,
-      ];
+    for (final a in attempts())
+      if (a.verdict.checks.any(
+        (c) => c.kind == CheckKind.faceMatch && c.result != CheckResult.skipped,
+      ))
+        a.input.faceMatchScore!,
+  ];
 
   TodayState stateOf(Employee e, [List<AttemptRecord>? known]) {
     if (_seed.onLeaveToday.contains(e.code)) return TodayState.onLeave;
@@ -101,11 +102,11 @@ final class AttendanceStore {
       .subtract(Duration(hours: site(e.siteId).offsetHours));
 
   int lateMinutes(Employee e, DateTime at) => dayStatus(
-        shift: e.shift,
-        checkInMinute: e.shift.startMinute +
-            (at.difference(shiftStart(e, DateTime(at.year, at.month, at.day))).inSeconds / 60)
-                .floor(),
-      ).lateMinutes;
+    shift: e.shift,
+    checkInMinute:
+        e.shift.startMinute +
+        (at.difference(shiftStart(e, DateTime(at.year, at.month, at.day))).inSeconds / 60).floor(),
+  ).lateMinutes;
 
   /// Verifies [input] under the current rules and records it, accepted or not.
   AttemptRecord submit(String code, AttemptInput input, {required String device}) {
@@ -158,8 +159,11 @@ final class AttendanceStore {
     if (c.status != CorrectionStatus.pending) return;
     _corrections[i] = c.withStatus(approve ? CorrectionStatus.approved : CorrectionStatus.rejected);
     if (approve) _applyCorrection(c);
-    _log(actor, approve ? 'Koreksi disetujui' : 'Koreksi ditolak',
-        '${c.id}, ${employee(c.employeeCode).name}.');
+    _log(
+      actor,
+      approve ? 'Koreksi disetujui' : 'Koreksi ditolak',
+      '${c.id}, ${employee(c.employeeCode).name}.',
+    );
   }
 
   void _applyCorrection(Correction c) {
@@ -188,14 +192,20 @@ final class AttendanceStore {
   void savePolicy(Policy next, {required String actor}) {
     final before = _policy.faceMatchThreshold;
     _policy = next;
-    _log(actor, 'Ambang wajah diubah',
-        'Dari ${score(before)} menjadi ${score(next.faceMatchThreshold)} setelah pratinjau dampak.');
+    _log(
+      actor,
+      'Ambang wajah diubah',
+      'Dari ${score(before)} menjadi ${score(next.faceMatchThreshold)} setelah pratinjau dampak.',
+    );
   }
 
   void setFaceRequired(String division, bool required, {required String actor}) {
     required ? _faceRequired.add(division) : _faceRequired.remove(division);
-    _log(actor, 'Metode wajib diubah',
-        required ? '$division wajib absen dengan wajah.' : '$division boleh absen dengan tombol.');
+    _log(
+      actor,
+      'Metode wajib diubah',
+      required ? '$division wajib absen dengan wajah.' : '$division boleh absen dengan tombol.',
+    );
   }
 
   void saveFence(String siteId, Geofence fence, {required String actor}) {

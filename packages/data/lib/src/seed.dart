@@ -50,10 +50,8 @@ const _last = [
   'Permata', 'Hidayat', 'Puspita', 'Ramadhan', 'Kartika', 'Santoso', 'Amalia', 'Firmansyah',
 ];
 
-LatLng _offset(LatLng p, double northM, double eastM) => LatLng(
-      p.lat + northM / 111195,
-      p.lng + eastM / (111195 * math.cos(p.lat * math.pi / 180)),
-    );
+LatLng _offset(LatLng p, double northM, double eastM) =>
+    LatLng(p.lat + northM / 111195, p.lng + eastM / (111195 * math.cos(p.lat * math.pi / 180)));
 
 List<WorkSite> _sites() {
   const hq = LatLng(-6.2297, 106.8295);
@@ -134,17 +132,20 @@ List<Employee> _employees() {
         'kng' => divisions[2 + i % 3],
         _ => i.isEven ? divisions[1] : divisions[4],
       };
-      list.add(Employee(
-        code: 'ALN-${(130 + n * 7).toString().padLeft(4, '0')}',
-        name: '${_first[n % _first.length]} ${_last[(n * 4 + n ~/ _first.length) % _last.length]}',
-        division: division,
-        siteId: siteId,
-        shift: siteId != 'ckr' || i >= 20
-            ? officeShift
-            : i < 12
-                ? morningShift
-                : afternoonShift,
-      ));
+      list.add(
+        Employee(
+          code: 'ALN-${(130 + n * 7).toString().padLeft(4, '0')}',
+          name:
+              '${_first[n % _first.length]} ${_last[(n * 4 + n ~/ _first.length) % _last.length]}',
+          division: division,
+          siteId: siteId,
+          shift: siteId != 'ckr' || i >= 20
+              ? officeShift
+              : i < 12
+              ? morningShift
+              : afternoonShift,
+        ),
+      );
     }
   }
   return List.unmodifiable(list);
@@ -187,8 +188,9 @@ DemoSeed buildSeed() {
         completed: fault == 'gerak' ? 1 : 2,
         durationMs: fault == 'gerak' ? 6000 : 2300 + rnd.nextInt(2200),
       ),
-      passiveLivenessScore:
-          fault == 'foto' ? 0.08 + rnd.nextDouble() * 0.4 : 0.88 + rnd.nextDouble() * 0.11,
+      passiveLivenessScore: fault == 'foto'
+          ? 0.08 + rnd.nextDouble() * 0.4
+          : 0.88 + rnd.nextDouble() * 0.11,
       faceMatchScore: switch (fault) {
         'orang' => 0.06 + rnd.nextDouble() * 0.18,
         'ragu' => 0.31 + rnd.nextDouble() * 0.045,
@@ -199,15 +201,17 @@ DemoSeed buildSeed() {
 
   void add(Employee e, DateTime at, Direction direction, {String? fault}) {
     final input = sample(e, direction, fault: fault);
-    attempts.add(AttemptRecord(
-      id: 'TRX-${(48210 + serial++).toString()}',
-      employeeCode: e.code,
-      siteId: e.siteId,
-      at: at,
-      input: input,
-      verdict: evaluate(input: input, site: siteById[e.siteId]!.site, policy: policy),
-      device: devices[(e.code.hashCode2 + (fault == null ? 0 : 1)) % devices.length],
-    ));
+    attempts.add(
+      AttemptRecord(
+        id: 'TRX-${(48210 + serial++).toString()}',
+        employeeCode: e.code,
+        siteId: e.siteId,
+        at: at,
+        input: input,
+        verdict: evaluate(input: input, site: siteById[e.siteId]!.site, policy: policy),
+        device: devices[(e.code.hashCode2 + (fault == null ? 0 : 1)) % devices.length],
+      ),
+    );
   }
 
   DateTime startOf(Employee e, DateTime day) => day
@@ -221,7 +225,7 @@ DemoSeed buildSeed() {
   for (var back = 30; back >= 1; back--) {
     final day = DateTime(today.year, today.month, today.day - back);
     if (day.weekday > DateTime.friday) continue;
-    for (final e in employees) {
+    for (final (index, e) in employees.indexed) {
       final roll = rnd.nextDouble();
       final days = history.putIfAbsent(e.code, () => []);
       if (roll < 0.018) {
@@ -233,7 +237,10 @@ DemoSeed buildSeed() {
         continue;
       }
       final start = startOf(e, day);
-      final seconds = (gauss(-7, 7).clamp(-32, 48) * 60).round();
+      // Most people are early out of habit; a few struggle with the commute.
+      final delayed = rnd.nextDouble() < (index % 9 == 5 ? 0.22 : 0.035);
+      final early = gauss(-5 - index % 6, 5).clamp(-32, 6);
+      final seconds = ((early + (delayed ? 18 + rnd.nextDouble() * 32 : 0)) * 60).round();
       final checkIn = start.add(Duration(seconds: seconds));
       final worked = e.shift.endMinute - e.shift.startMinute;
       final checkOut = start.add(Duration(minutes: worked, seconds: 60 + rnd.nextInt(2400)));
@@ -251,8 +258,12 @@ DemoSeed buildSeed() {
       );
       if (back > 7) continue;
       if (rnd.nextDouble() < 0.05) {
-        add(e, checkIn.subtract(const Duration(seconds: 70)), Direction.checkIn,
-            fault: faults[faultCursor++ % faults.length]);
+        add(
+          e,
+          checkIn.subtract(const Duration(seconds: 70)),
+          Direction.checkIn,
+          fault: faults[faultCursor++ % faults.length],
+        );
       }
       add(e, checkIn, Direction.checkIn);
     }
@@ -261,23 +272,34 @@ DemoSeed buildSeed() {
   final others = employees.where((e) => e.code != demoEmployeeCode).toList();
   final onLeave = {others[9].code, others[33].code, others[51].code};
   final absent = {others[27].code};
+  // Minutes past the start of the 06.00 shift.
+  const todayLate = {25: 19, 30: 13};
   const todayFaults = {4: 'gps', 12: 'area', 18: 'foto', 24: 'ragu', 40: 'area', 55: 'orang'};
   for (final (i, e) in others.indexed) {
     if (onLeave.contains(e.code) || absent.contains(e.code)) continue;
     if (e.shift == afternoonShift) continue;
-    final at = startOf(e, today).add(Duration(seconds: (gauss(-5, 6).clamp(-26, 24) * 60).round()));
+    final minutes = todayLate[i] ?? gauss(-5, 6).clamp(-26, 24);
+    final at = startOf(e, today).add(Duration(seconds: (minutes * 60).round()));
     final fault = todayFaults[i];
-    if (fault != null) add(e, at.subtract(const Duration(seconds: 85)), Direction.checkIn, fault: fault);
+    if (fault != null) {
+      add(e, at.subtract(const Duration(seconds: 85)), Direction.checkIn, fault: fault);
+    }
     // A review already counts as recorded, so nobody repeats it.
     if (fault != 'ragu') add(e, at, Direction.checkIn);
   }
   attempts.sort((a, b) => a.at.compareTo(b.at));
 
-  final lateDays = [
-    for (final e in others)
-      for (final d in history[e.code]!.take(5))
-        if (d.outcome.status == DayStatus.late) (e, d),
-  ];
+  final lateDays =
+      [
+        for (final e in others)
+          for (final d in history[e.code]!.take(5))
+            if (d.outcome.status == DayStatus.late) (e, d),
+      ]..sort((a, b) {
+        // The first reason happens at the Cikarang gate.
+        int away((Employee, WorkDay) x) => x.$1.siteId == 'ckr' ? 0 : 1;
+        final site = away(a).compareTo(away(b));
+        return site != 0 ? site : a.$1.code.compareTo(b.$1.code);
+      });
   const reasons = [
     'Menerima kiriman kontainer di gerbang timur sebelum sempat absen.',
     'Kunjungan ke pelanggan di Karawang, langsung dari rumah.',
@@ -295,6 +317,7 @@ DemoSeed buildSeed() {
         proposedCheckIn: startOf(e, d.date).subtract(Duration(minutes: 3 + i)),
         reason: reasons[i],
         submittedAt: d.date.add(Duration(hours: 17, minutes: 6 + i * 9)),
+        status: i == 5 ? CorrectionStatus.rejected : CorrectionStatus.pending,
       ),
   ];
 
@@ -306,6 +329,12 @@ DemoSeed buildSeed() {
     onLeaveToday: onLeave,
     corrections: corrections,
     audit: [
+      AuditEntry(
+        at: DateTime(2026, 12, 18, 18, 20),
+        actor: 'Maya Kusumawardani',
+        action: 'Koreksi ditolak',
+        detail: 'KRS-317, tidak ada surat jalan.',
+      ),
       AuditEntry(
         at: DateTime(2026, 12, 18, 16, 42),
         actor: 'Maya Kusumawardani',

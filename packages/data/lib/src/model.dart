@@ -24,13 +24,13 @@ final class WorkSite {
   DateTime localTime(DateTime wib) => wib.add(Duration(hours: offsetHours));
 
   WorkSite withFence(Geofence fence) => WorkSite(
-        site: Site(id: site.id, name: site.name, fence: fence, maxAccuracyM: site.maxAccuracyM),
-        shortName: shortName,
-        city: city,
-        center: center,
-        zone: zone,
-        offsetHours: offsetHours,
-      );
+    site: Site(id: site.id, name: site.name, fence: fence, maxAccuracyM: site.maxAccuracyM),
+    shortName: shortName,
+    city: city,
+    center: center,
+    zone: zone,
+    offsetHours: offsetHours,
+  );
 }
 
 final class Employee {
@@ -114,15 +114,15 @@ final class Correction {
   final String? attemptId;
 
   Correction withStatus(CorrectionStatus next) => Correction(
-        id: id,
-        employeeCode: employeeCode,
-        date: date,
-        proposedCheckIn: proposedCheckIn,
-        reason: reason,
-        submittedAt: submittedAt,
-        status: next,
-        attemptId: attemptId,
-      );
+    id: id,
+    employeeCode: employeeCode,
+    date: date,
+    proposedCheckIn: proposedCheckIn,
+    reason: reason,
+    submittedAt: submittedAt,
+    status: next,
+    attemptId: attemptId,
+  );
 }
 
 final class AuditEntry {
