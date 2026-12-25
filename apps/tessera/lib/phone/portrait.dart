@@ -6,19 +6,27 @@ import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 
 /// Who or what stands in front of the simulated camera.
-enum Subject { dewi, photo, stranger }
+enum Subject { dewi, photo, stranger, maya }
 
 /// A synthetic face laid in tiles. No photograph of anyone is used, and the
 /// coarse grid says what the product does: it keeps numbers, not pictures.
 class PortraitPainter extends CustomPainter {
-  const PortraitPainter({required this.subject, this.turn = 0, this.blink = 0});
+  const PortraitPainter({
+    required this.subject,
+    this.turn = 0,
+    this.blink = 0,
+    this.cols = 46,
+    this.zoom = 1,
+  });
   final Subject subject;
 
   /// -1 looks to the viewer's left, 1 to the right.
   final double turn;
   final double blink;
 
-  static const cols = 46;
+  /// Tiles across, and how much closer than the camera view the face stands.
+  final int cols;
+  final double zoom;
 
   /// Height of the face centre, as a fraction of the view.
   static const eyeLine = 0.43;
@@ -44,6 +52,18 @@ class PortraitPainter extends CustomPainter {
         return x.abs() < 0.03 || (x.abs() - 0.2).abs() < 0.03
             ? const Color(0xFF5F6F8C)
             : const Color(0xFF7D8DA9);
+      }
+      return null;
+    }
+    if (subject == Subject.maya) {
+      // A chin-length bob over a dark blazer.
+      final top = _ellipse(x, y, 0, -0.14, 0.56, 0.62);
+      if (top || (x.abs() > 0.3 && x.abs() < 0.57 && y > -0.1 && y < 0.5)) {
+        return x > 0.3 ? const Color(0xFF4A3033) : const Color(0xFF64434A);
+      }
+      if (x.abs() < 0.17 && y > 0.4 && y < 0.8) return const Color(0xFFBE8662);
+      if (_ellipse(x, y, 0, 1.62, 1.1, 0.95)) {
+        return x.abs() < 0.32 - (y - 0.7) * 0.5 ? const Color(0xFFE6EBF5) : const Color(0xFF7D97FF);
       }
       return null;
     }
@@ -96,6 +116,7 @@ class PortraitPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (subject == Subject.photo) {
+      final k = size.width / 390;
       // The same face, but on a phone held in front of the lens.
       final phone = Rect.fromCenter(
         center: size.center(Offset(0, size.height * 0.02)),
@@ -107,15 +128,15 @@ class PortraitPainter extends CustomPainter {
       canvas.rotate(-0.07);
       canvas.translate(-phone.center.dx, -phone.center.dy);
       canvas.drawRRect(
-        RRect.fromRectAndRadius(phone.inflate(9), const Radius.circular(24)),
+        RRect.fromRectAndRadius(phone.inflate(9 * k), Radius.circular(24 * k)),
         Paint()..color = const Color(0xFF05080E),
       );
-      canvas.clipRRect(RRect.fromRectAndRadius(phone, const Radius.circular(16)));
+      canvas.clipRRect(RRect.fromRectAndRadius(phone, Radius.circular(16 * k)));
       canvas.drawRect(phone, Paint()..color = const Color(0xFF8E9BB0));
       canvas.translate(phone.left, phone.top);
       _lay(canvas, phone.size, dim: true);
       final scan = Paint()..color = const Color(0x24FFFFFF);
-      for (var y = 0.0; y < phone.height; y += 7) {
+      for (var y = 0.0; k > 0.5 && y < phone.height; y += 7) {
         canvas.drawRect(Rect.fromLTWH(0, y, phone.width, 2), scan);
       }
       canvas.drawPath(
@@ -136,8 +157,10 @@ class PortraitPainter extends CustomPainter {
   void _lay(Canvas canvas, Size size, {bool dim = false}) {
     final cell = size.width / cols;
     final rows = (size.height / cell).ceil();
-    final scale = math.min(size.width / 1.75, size.height / 2.9);
+    final scale = math.min(size.width / 1.75, size.height / 2.9) * zoom;
     final center = Offset(size.width / 2, size.height * eyeLine);
+    // Joints thin out with the tiles, or a thumbnail would be mostly joint.
+    final gap = math.min(1.0, cell * 0.12);
     final paint = Paint();
     for (var j = 0; j < rows; j++) {
       for (var i = 0; i < cols; i++) {
@@ -154,8 +177,8 @@ class PortraitPainter extends CustomPainter {
         paint.color = color;
         canvas.drawRRect(
           RRect.fromRectAndRadius(
-            Rect.fromLTWH(i * cell + 0.5, j * cell + 0.5, cell - 1, cell - 1),
-            const Radius.circular(1.2),
+            Rect.fromLTWH(i * cell + gap / 2, j * cell + gap / 2, cell - gap, cell - gap),
+            Radius.circular(math.min(1.2, cell * 0.15)),
           ),
           paint,
         );
@@ -165,7 +188,11 @@ class PortraitPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(PortraitPainter old) =>
-      old.subject != subject || old.turn != turn || old.blink != blink;
+      old.subject != subject ||
+      old.turn != turn ||
+      old.blink != blink ||
+      old.cols != cols ||
+      old.zoom != zoom;
 }
 
 /// Backdrop of the simulated camera: a dim warehouse wall in large tiles.
@@ -227,4 +254,71 @@ class LensPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(LensPainter old) => old.picture != picture;
+}
+
+/// What sets one sample face apart from the next at thumbnail size.
+enum Setting { plain, fence, weakSignal, dark }
+
+/// A face small enough to sit in a row, still laid in whole tiles.
+class FaceThumb extends StatelessWidget {
+  const FaceThumb(this.subject, {super.key, this.setting = Setting.plain, this.size = 46});
+  final Subject subject;
+  final Setting setting;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: ColoredBox(
+        color: C.inkLine,
+        child: CustomPaint(
+          size: Size.square(size),
+          painter: PortraitPainter(
+            subject: subject,
+            cols: 23,
+            zoom: setting == Setting.fence ? 1.2 : 1.75,
+          ),
+          foregroundPainter: _SettingPainter(setting),
+        ),
+      ),
+    ),
+  );
+}
+
+class _SettingPainter extends CustomPainter {
+  const _SettingPainter(this.setting);
+  final Setting setting;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.width / 23;
+    switch (setting) {
+      case Setting.plain:
+        break;
+      case Setting.dark:
+        canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x990F1B2D));
+      case Setting.fence:
+        final p = Paint()..color = C.lapisLight;
+        for (final y in const [14.0, 19.0]) {
+          canvas.drawRect(Rect.fromLTWH(0, y * u, size.width, 1.2 * u), p);
+        }
+        for (var x = 2.0; x < 23; x += 6) {
+          canvas.drawRect(Rect.fromLTWH(x * u, 12 * u, 1.2 * u, 11 * u), p);
+        }
+      case Setting.weakSignal:
+        // Four bars, one of them lit.
+        canvas.drawRect(Rect.fromLTWH(11 * u, 11 * u, 12 * u, 12 * u), Paint()..color = C.ink);
+        for (var i = 0; i < 4; i++) {
+          final h = (2 + i * 2) * u;
+          canvas.drawRect(
+            Rect.fromLTWH((12.5 + i * 2.4) * u, 21.5 * u - h, 1.7 * u, h),
+            Paint()..color = i == 0 ? C.warnOnInk : C.inkLine,
+          );
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SettingPainter old) => old.setting != setting;
 }

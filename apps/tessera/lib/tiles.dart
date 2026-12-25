@@ -258,17 +258,37 @@ class TileBandPainter extends CustomPainter {
 
 /// One employee today. Shape as well as colour carries the state.
 class StateTile extends StatelessWidget {
-  const StateTile(this.state, {super.key, this.size = 24, this.onDark = true});
+  const StateTile(
+    this.state, {
+    super.key,
+    this.size = 24,
+    this.onDark = true,
+    this.delay = Duration.zero,
+  });
   final TodayState state;
   final double size;
   final bool onDark;
 
+  /// Wait before the tile is laid, so a field of them arrives as one wave.
+  final Duration delay;
+
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     key: ValueKey(state),
-    tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? 1 : 0.4, end: 1),
-    duration: const Duration(milliseconds: 240),
-    curve: Curves.easeOutCubic,
+    tween: Tween(
+      begin: MediaQuery.disableAnimationsOf(context)
+          ? 1
+          : delay == Duration.zero
+          ? 0.4
+          : 0,
+      end: 1,
+    ),
+    duration: delay + const Duration(milliseconds: 240),
+    curve: Interval(
+      delay.inMilliseconds / (delay.inMilliseconds + 240),
+      1,
+      curve: Curves.easeOutCubic,
+    ),
     builder: (context, v, _) =>
         CustomPaint(size: Size.square(size), painter: _StatePainter(state, onDark, v)),
   );

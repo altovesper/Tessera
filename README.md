@@ -19,6 +19,10 @@ Proyek [SCRIPTA Team](https://scripta.web.id).
 
 ![Demo Tessera: ponsel pegawai di samping konsol HR](docs/showcase/demo.webp)
 
+Setiap absen dari ponsel terbang sebagai ubin ke mosaik di konsol, lalu kotak pegawainya ditandai dengan hasilnya.
+
+![Video wajah ditolak di ponsel dan langsung tampak di konsol](docs/showcase/demo-ditolak.webp)
+
 | | |
 |---|---|
 | **Masalah** | Absensi wajah biasanya hanya menjawab berhasil atau gagal. Pegawai tidak tahu kenapa ditolak, HR tidak punya bukti saat ada dugaan titip absen, dan orang khawatir fotonya disimpan. |
