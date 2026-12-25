@@ -13,6 +13,7 @@ import '../scope.dart';
 import '../theme.dart';
 import '../tiles.dart';
 import '../widgets.dart';
+import 'portrait.dart';
 import 'scan.dart';
 import 'scenario.dart';
 
@@ -151,6 +152,8 @@ class _Home extends StatelessWidget {
                     height: 62,
                     child: Row(
                       children: [
+                        FaceThumb(s.subject, setting: s.setting),
+                        const SizedBox(width: 14),
                         Expanded(child: TwoLine(s.title, s.detail)),
                         if (s == scenario) const Icon(LucideIcons.check, size: 18, color: C.lapis),
                       ],
@@ -333,9 +336,9 @@ class _Home extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
-                        const Icon(LucideIcons.clapperboard, size: 21, color: C.muted),
+                        FaceThumb(scenario.subject, setting: scenario.setting),
                         const SizedBox(width: 12),
-                        Expanded(child: TwoLine(scenario.title, 'Skenario demo di depan kamera')),
+                        Expanded(child: TwoLine(scenario.title, 'Skenario demo')),
                         Text('Ganti', style: T.strong.copyWith(color: C.lapis)),
                       ],
                     ),

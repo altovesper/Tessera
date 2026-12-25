@@ -5,17 +5,18 @@ import 'portrait.dart';
 
 /// What the visitor lets happen in front of the simulated camera.
 enum Scenario {
-  own('Wajah Dewi', 'Orang yang benar, di tempat yang benar', Subject.dewi),
-  replay('Video di layar ponsel', 'Rekaman Dewi diputar di depan kamera', Subject.photo),
+  own('Wajah Dewi', 'Orang dan tempatnya benar', Subject.dewi),
+  replay('Video di layar ponsel', 'Rekaman Dewi di depan kamera', Subject.photo),
   stranger('Orang lain', 'Rekan kerja mencoba titip absen', Subject.stranger),
-  outside('Dewi di luar area', '140 m dari pagar gudang', Subject.dewi),
-  weakGps('Sinyal GPS lemah', 'Di bawah atap baja, akurasi 85 m', Subject.dewi),
-  unsure('Cahaya buruk', 'Skor jatuh sedikit di bawah ambang', Subject.dewi);
+  outside('Dewi di luar area', '140 m dari pagar gudang', Subject.dewi, Setting.fence),
+  weakGps('Sinyal GPS lemah', 'Di bawah atap baja, akurasi 85 m', Subject.dewi, Setting.weakSignal),
+  unsure('Cahaya buruk', 'Skor jatuh sedikit di bawah ambang', Subject.dewi, Setting.dark);
 
-  const Scenario(this.title, this.detail, this.subject);
+  const Scenario(this.title, this.detail, this.subject, [this.setting = Setting.plain]);
   final String title;
   final String detail;
   final Subject subject;
+  final Setting setting;
 
   AttemptInput input(AttendanceStore store, {Method method = Method.face}) {
     final ws = store.site('ckr');

@@ -4,6 +4,7 @@ import 'package:tessera_data/tessera_data.dart';
 
 import '../labels.dart';
 import '../scope.dart';
+import '../stage.dart';
 import '../theme.dart';
 import '../tiles.dart';
 import '../widgets.dart';
@@ -65,8 +66,9 @@ class TodayBand extends StatelessWidget {
               spacing: 34,
               runSpacing: 20,
               children: [
-                for (final ws in store.sites)
+                for (final (i, ws) in store.sites.indexed)
                   _SiteMosaic(
+                    order: i,
                     site: ws,
                     tile: tile,
                     people: [
@@ -110,11 +112,13 @@ class TodayBand extends StatelessWidget {
 
 class _SiteMosaic extends StatelessWidget {
   const _SiteMosaic({
+    required this.order,
     required this.site,
     required this.tile,
     required this.people,
     required this.attempts,
   });
+  final int order;
   final WorkSite site;
   final double tile;
   final List<(Employee, TodayState)> people;
@@ -123,6 +127,7 @@ class _SiteMosaic extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const rows = 3;
+    final spot = DemoSpot.of(context);
     final cols = (people.length / rows).ceil();
     final counted = people
         .where((p) => const {TodayState.present, TodayState.late, TodayState.review}.contains(p.$2))
@@ -137,7 +142,7 @@ class _SiteMosaic extends StatelessWidget {
           width: (cols * (tile + 4)).clamp(tile, double.infinity),
           child: Wrap(
             children: [
-              for (final (e, s) in people)
+              for (final (i, (e, s)) in people.indexed)
                 Tooltip(
                   message: '${e.name}\n${s.label}',
                   excludeFromSemantics: true,
@@ -155,7 +160,14 @@ class _SiteMosaic extends StatelessWidget {
                       },
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(0, 0, 4, 4),
-                        child: StateTile(s, size: tile),
+                        child: e.code == demoEmployeeCode && spot != null
+                            // Laid by the tiles that fly over from the phone.
+                            ? StateTile(key: spot, s, size: tile, delay: flightTime)
+                            : StateTile(
+                                s,
+                                size: tile,
+                                delay: Duration(milliseconds: 40 + order * 130 + i % cols * 24),
+                              ),
                       ),
                     ),
                   ),

@@ -171,6 +171,36 @@ void main() {
     await close(tester);
   });
 
+  for (final size in const [Size(1000, 620), Size(1280, 720), Size(1440, 900), Size(1920, 1080)]) {
+    testWidgets('the demo says what Dewi just did at ${size.width.round()}', (tester) async {
+      await open(tester, '/demo', size);
+      expect(find.text('Absen dari ponsel langsung muncul di sini.'), findsOneWidget);
+      await scan(tester, 'Absen masuk');
+      expect(find.textContaining('Dewi 07.56.00: Absen diterima'), findsOneWidget);
+      await close(tester);
+    });
+  }
+
+  testWidgets('a screen reader reaches both halves of the demo', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester, '/demo', const Size(1440, 900));
+    for (final label in ['Absen masuk', 'Mulai ulang demo', 'Hari ini']) {
+      expect(find.semantics.byLabel(RegExp('^$label')), findsAtLeast(1), reason: label);
+    }
+    handle.dispose();
+    await close(tester);
+  });
+
+  testWidgets('a restarted demo forgets the last check-in', (tester) async {
+    await open(tester, '/demo', const Size(1440, 900));
+    await scan(tester, 'Absen masuk');
+    await tester.tap(find.text('Mulai ulang demo'));
+    await settle(tester);
+    expect(find.text('Absen dari ponsel langsung muncul di sini.'), findsOneWidget);
+    expect(find.text('Absen masuk'), findsOneWidget);
+    await close(tester);
+  });
+
   testWidgets('the demo opens the phone app on a phone', (tester) async {
     await open(tester, '/demo', const Size(390, 844));
     expect(find.text('Absen masuk'), findsOneWidget);
