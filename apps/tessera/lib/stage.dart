@@ -114,36 +114,6 @@ class RimPainter extends CustomPainter {
   bool shouldRepaint(RimPainter old) => false;
 }
 
-/// The twelve frame tiles of the logo, set around the phone. They take the
-/// colour of the last result.
-class FramePainter extends CustomPainter {
-  const FramePainter(this.color);
-  final Color color;
-
-  /// How far the tiles stand out from behind the phone.
-  static const reach = 15.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const t = 58.0, step = t + 10;
-    final box = (Offset.zero & size).inflate(reach);
-    final p = Paint()..color = color;
-    for (final (dx, dy) in const [(1, 1), (-1, 1), (1, -1), (-1, -1)]) {
-      for (final (ox, oy) in const [(0, 0), (1, 0), (0, 1)]) {
-        final x = dx > 0 ? box.left + ox * step : box.right - t - ox * step;
-        final y = dy > 0 ? box.top + oy * step : box.bottom - t - oy * step;
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(x, y, t, t), const Radius.circular(7)),
-          p,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(FramePainter old) => old.color != color;
-}
-
 /// Carries one check-in across the page: tiles leave the phone, lay Dewi's
 /// tile in the mosaic, and the spot stays marked for a few seconds.
 class FlightPainter extends CustomPainter {

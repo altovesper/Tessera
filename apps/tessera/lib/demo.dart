@@ -95,7 +95,7 @@ class _DemoPageState extends State<DemoPage> with SingleTickerProviderStateMixin
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       if (box.maxWidth < demoBreakpoint) return PhoneApp(key: ValueKey(_run));
-      final frameHeight = (box.maxHeight - 146).clamp(480.0, 880.0);
+      final frameHeight = (box.maxHeight - 122).clamp(480.0, 880.0);
       final frameWidth = (frameHeight * 390 / 844).clamp(340.0, 406.0);
       return Material(
         color: C.ink,
@@ -120,19 +120,18 @@ class _DemoPageState extends State<DemoPage> with SingleTickerProviderStateMixin
                             note: 'Pilih skenario, lalu absen masuk.',
                           ),
                         ),
+                        const SizedBox(height: 16),
                         Expanded(
                           child: Center(
-                            child: CustomPaint(
-                              painter: FramePainter(resultOnInk(_last?.verdict.decision)),
-                              child: _PhoneFrame(
-                                key: _phone,
-                                width: frameWidth,
-                                height: frameHeight,
-                                child: _Screen(child: PhoneApp(key: ValueKey(_run))),
-                              ),
+                            child: _PhoneFrame(
+                              key: _phone,
+                              width: frameWidth,
+                              height: frameHeight,
+                              child: _Screen(child: PhoneApp(key: ValueKey(_run))),
                             ),
                           ),
                         ),
+                        const SizedBox(height: 24),
                       ],
                     ),
                   ),
