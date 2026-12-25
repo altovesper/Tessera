@@ -24,18 +24,20 @@ FONTS = {
 }
 
 
-def edge(cell=28, columns=98):
-    """The stepped lower edge of the app's header band, as a repeating strip."""
-    drops = [2, 1, 1, 2, 0, 1, 2, 1, 0, 1, 1, 2, 2, 0]
+def step(cell=28, columns=98):
+    """Mask for a section's lower edge: three rows of tiles that thin out."""
     out = ""
     for x in range(columns):
-        d = drops[(x * 5 + x // 7) % 14]
-        if d > 0:
-            out += f'<path fill="#0F1B2D" d="M{x * cell - .5} 0h{cell + 1}v{cell}h-{cell + 1}z"/>'
-        if d > 1:
-            out += f'<path fill="#22344F" d="M{x * cell + 1} {cell + 2}h{cell - 2}v{cell - 2}h-{cell - 2}z"/>'
+        h = (x * 73856093 ^ (x // 3) * 19349663) & 0xFF
+        d = 0 if h < 70 else 1 if h < 160 else 2 if h < 222 else 3
+        if d:
+            out += f'<path d="M{x * cell - .5} 0h{cell + 1}v{cell * d if d < 3 else cell * 2}h-{cell + 1}z"/>'
+        if d == 1 and h & 1:
+            out += f'<path fill-opacity=".45" d="M{x * cell + 1} {cell + 2}h{cell - 2}v{cell - 2}h-{cell - 2}z"/>'
+        if d == 3 or d == 2 and h & 1:
+            out += f'<path fill-opacity=".45" d="M{x * cell + 1} {cell * 2 + 2}h{cell - 2}v{cell - 2}h-{cell - 2}z"/>'
     w = columns * cell
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{cell * 2}" viewBox="0 0 {w} {cell * 2}">{out}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{cell * 3}" viewBox="0 0 {w} {cell * 3}">{out}</svg>'
 
 
 def field(cell=28, columns=48, rows=30):
@@ -54,7 +56,7 @@ def main():
         font = TTFont(ROOT / f"apps/tessera/assets/fonts/{src}.ttf")
         font.flavor = "woff2"
         font.save(OUT / f"{name}.woff2")
-    (OUT / "edge.svg").write_text(edge(), encoding="utf-8", newline="\n")
+    (OUT / "step.svg").write_text(step(), encoding="utf-8", newline="\n")
     (OUT / "field.svg").write_text(field(), encoding="utf-8", newline="\n")
     for name in ("tessera-lockup-small-reverse.svg", "favicon.svg"):
         shutil.copyfile(ROOT / "docs/brand" / name, OUT / name)

@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,16 +8,20 @@ import 'package:tessera_core/tessera_core.dart';
 import 'package:tessera_data/tessera_data.dart';
 
 import '../labels.dart';
+import '../platform/lens.dart';
 import '../scope.dart';
 import '../theme.dart';
 import '../tiles.dart';
 import 'portrait.dart';
 import 'scenario.dart';
 
-/// Runs one face check-in against the simulated camera and pops with the record.
+/// Runs one face check-in and pops with the record. With [live] the picture
+/// comes from the visitor's camera; the face scores stay those of the scenario
+/// until the on-device models are in place.
 class ScanPage extends StatefulWidget {
-  const ScanPage({super.key, required this.scenario});
+  const ScanPage({super.key, required this.scenario, this.live = false});
   final Scenario scenario;
+  final bool live;
 
   @override
   State<ScanPage> createState() => _ScanPageState();
@@ -36,6 +42,13 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
   };
 
   late final _run = AnimationController(vsync: this, duration: _length);
+  late var _live = widget.live;
+  late final Scenario _scenario = widget.live ? Scenario.own : widget.scenario;
+  Lens? _lens;
+  Timer? _frames;
+  ui.Image? _picture;
+  String? _blocked;
+
   late final AttemptInput _input;
   late final Verdict _verdict;
   late final double _end;
@@ -46,7 +59,7 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
     super.initState();
     final store = StoreScope.read(context);
     final e = store.employee(demoEmployeeCode);
-    _input = widget.scenario.input(store);
+    _input = _scenario.input(store);
     _verdict = evaluate(
       input: _input,
       site: store.site(e.siteId).site,
@@ -54,7 +67,50 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
     );
     final failed = _verdict.checks.where((c) => c.result == CheckResult.fail).firstOrNull;
     _end = failed == null ? 1 : _settled[failed.kind]! + 0.03;
-    _run.animateTo(_end, duration: _length * _end).whenComplete(_finish);
+    if (_live) {
+      _openLens();
+    } else {
+      _start();
+    }
+  }
+
+  void _start() => _run.animateTo(_end, duration: _length * _end).whenComplete(_finish);
+
+  Future<void> _openLens() async {
+    setState(() => _blocked = null);
+    final lens = _lens = Lens();
+    try {
+      await lens.open();
+      if (!mounted) return;
+      _frames = Timer.periodic(const Duration(milliseconds: 66), (_) => _grab(lens));
+      await Future<void>.delayed(const Duration(milliseconds: 1400));
+      if (mounted) _start();
+    } on LensException catch (e) {
+      if (mounted) setState(() => _blocked = e.message);
+    }
+  }
+
+  void _grab(Lens lens) {
+    final pixels = lens.grab(LensPainter.cols, LensPainter.rows);
+    if (pixels == null) return;
+    ui.decodeImageFromPixels(pixels, LensPainter.cols, LensPainter.rows, ui.PixelFormat.rgba8888, (
+      image,
+    ) {
+      if (!mounted) return image.dispose();
+      setState(() {
+        _picture?.dispose();
+        _picture = image;
+      });
+    });
+  }
+
+  void _simulate() {
+    _lens?.close();
+    setState(() {
+      _live = false;
+      _blocked = null;
+    });
+    _start();
   }
 
   Future<void> _finish() async {
@@ -64,12 +120,15 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
     if (!mounted) return;
     final record = StoreScope.read(
       context,
-    ).submit(demoEmployeeCode, _input, device: 'Browser demo');
+    ).submit(demoEmployeeCode, _input, device: _live ? 'Browser, kamera' : 'Browser demo');
     Navigator.of(context).pop(record);
   }
 
   @override
   void dispose() {
+    _frames?.cancel();
+    _lens?.close();
+    _picture?.dispose();
     _run.dispose();
     super.dispose();
   }
@@ -83,6 +142,10 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
 
   String _prompt(double t) {
     if (_run.value >= _end && _verdict.decision == Decision.rejected) return _verdict.headline;
+    if (_blocked != null) return 'Kamera belum menyala';
+    if (_live && t == 0) {
+      return _picture == null ? 'Izinkan kamera di browser' : 'Kameramu menyala';
+    }
     if (t < 0.18) return 'Memeriksa lokasi';
     if (t < 0.24) return 'Posisikan wajah di dalam bingkai';
     if (t < 0.46) return LivenessChallenge.blink.prompt;
@@ -113,16 +176,19 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
             fit: StackFit.expand,
             children: [
               const RepaintBoundary(child: CustomPaint(painter: RoomPainter())),
-              RepaintBoundary(
-                child: CustomPaint(
-                  painter: PortraitPainter(
-                    subject: widget.scenario.subject,
-                    blink: math.max(_pulse(t, 0.30, 0.36), _pulse(t, 0.39, 0.44)),
-                    turn: -_pulse(t, 0.50, 0.70),
+              if (_live)
+                RepaintBoundary(child: CustomPaint(painter: LensPainter(_picture)))
+              else
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: PortraitPainter(
+                      subject: _scenario.subject,
+                      blink: math.max(_pulse(t, 0.30, 0.36), _pulse(t, 0.39, 0.44)),
+                      turn: -_pulse(t, 0.50, 0.70),
+                    ),
                   ),
                 ),
-              ),
-              if (widget.scenario == Scenario.unsure) const ColoredBox(color: Color(0x8A060B14)),
+              if (_scenario == Scenario.unsure) const ColoredBox(color: Color(0x8A060B14)),
               CustomPaint(
                 painter: _FramePainter(
                   lock: lock,
@@ -150,7 +216,10 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
                           Container(
                             color: const Color(0xB30F1B2D),
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            child: Text('Kamera simulasi', style: T.small.copyWith(color: C.onInk)),
+                            child: Text(
+                              _live ? 'Kameramu' : 'Kamera simulasi',
+                              style: T.small.copyWith(color: C.onInk),
+                            ),
                           ),
                         ],
                       ),
@@ -198,12 +267,40 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 18),
                           Text(
-                            'Gambar kamera hanya ada di memori perangkat dan tidak disimpan.',
+                            _blocked ??
+                                (_live
+                                    ? 'Gambarmu diperkecil jadi ubin, tidak dikirim dan tidak disimpan. '
+                                          'Penilaian wajahnya masih simulasi.'
+                                    : 'Gambar kamera hanya ada di memori perangkat dan tidak disimpan.'),
                             style: T.small.copyWith(color: C.onInkMuted),
                           ),
+                          if (_blocked != null) ...[
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: FilledButton(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: C.lapisLight,
+                                      foregroundColor: C.ink,
+                                    ),
+                                    onPressed: _openLens,
+                                    child: const Text('Coba lagi'),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: TextButton(
+                                    style: TextButton.styleFrom(foregroundColor: C.onInk),
+                                    onPressed: _simulate,
+                                    child: const Text('Pakai simulasi'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),

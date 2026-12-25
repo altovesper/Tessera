@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'console/shell.dart';
 import 'phone/phone_app.dart';
+import 'platform/front_page.dart';
 import 'scope.dart';
 import 'theme.dart';
 import 'tiles.dart';
@@ -77,6 +78,15 @@ class _DemoPageState extends State<DemoPage> {
                               style: T.title.copyWith(color: Colors.white),
                             ),
                           ),
+                          if (hasFrontPage) ...[
+                            TextButton.icon(
+                              style: TextButton.styleFrom(foregroundColor: C.onInk),
+                              onPressed: openFrontPage,
+                              icon: const Icon(LucideIcons.arrowLeft, size: 17),
+                              label: const Text('Halaman depan'),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
                           TextButton.icon(
                             style: TextButton.styleFrom(foregroundColor: C.onInk),
                             onPressed: _restart,

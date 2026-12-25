@@ -1,44 +1,10 @@
+import './hero.js';
+import './crowd.js';
+import './walk.js';
 import { scores, threshold as saved, floor as savedFloor } from './scores.js';
 
 const $ = (id) => document.getElementById(id);
 const comma = (n) => n.toFixed(2).replace('.', ',');
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-
-// Readings and headlines match what the demo prints for the same scenarios.
-const place = ['9 m', 'Asli', 'Di dalam'];
-const cases = {
-  own: { read: [...place, 'Utuh', '2 dari 2', '0,96', '0,64'], title: 'Diterima', why: 'Masuk 07.56, empat menit sebelum sif.' },
-  replay: { read: [...place, 'Utuh', '2 dari 2', '0,21', ''], fail: 5, title: 'Ditolak', why: 'Kamera melihat foto atau layar, bukan wajah langsung.' },
-  stranger: { read: [...place, 'Utuh', '2 dari 2', '0,96', '0,14'], fail: 6, title: 'Ditolak', why: 'Wajah tidak cocok dengan pemilik akun.' },
-  outside: { read: ['9 m', 'Asli', '140 m', '', '', '', ''], fail: 2, title: 'Ditolak', why: 'Dewi 140 m di luar batas Gudang Cikarang.' },
-};
-
-const tiles = [...$('tiles').children];
-let run = 0;
-
-function lay(name) {
-  const c = cases[name], mine = ++run, step = still.matches ? 0 : 95;
-  const last = c.fail ?? 6;
-  tiles.forEach((li, i) => {
-    li.className = 'wait';
-    li.lastElementChild.textContent = c.read[i] || 'Dilewati';
-  });
-  $('token').classList.toggle('no', c.fail !== undefined);
-  $('verdict').innerHTML = '';
-  tiles.forEach((li, i) => setTimeout(() => {
-    if (mine !== run) return;
-    li.className = `lay${i === c.fail ? ' fail' : i > last ? ' off' : ''}`;
-  }, step * (i + 1)));
-  setTimeout(() => {
-    if (mine !== run) return;
-    const title = document.createElement('b'), why = document.createElement('span');
-    title.textContent = c.title;
-    why.textContent = c.why;
-    $('verdict').replaceChildren(title, why);
-  }, step * 8);
-}
-$('who').addEventListener('change', (e) => lay(e.target.value));
-lay(document.querySelector('[name=who]:checked').value);
 
 // Threshold preview: the same rule as packages/core/lib/src/impact.dart.
 const band = saved - savedFloor, max = 0.8, bins = 80;

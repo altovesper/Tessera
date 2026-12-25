@@ -26,7 +26,7 @@ Proyek [SCRIPTA Team](https://scripta.web.id).
 | **Yang kami bawakan** | Tujuh pemeriksaan yang bisa dijelaskan, batas lokasi yang digambar di peta, dan pratinjau akibat sebelum aturan diubah. |
 | **Teknologi** | Dart dan Flutter untuk web dan ponsel dari satu basis kode, dengan mesin keputusan dalam Dart murni. |
 
-**Status:** demo web. Kamera masih simulasi, sedangkan keputusannya dibuat oleh mesin verifikasi yang sebenarnya. Nama perusahaan dan orang di layar adalah karangan.
+**Status:** demo web. Kamera browser bisa dinyalakan, tetapi skor wajahnya masih simulasi. Keputusannya dibuat oleh mesin verifikasi yang sebenarnya. Nama perusahaan dan orang di layar adalah karangan.
 
 ## Masalah yang dihadapi
 
@@ -74,9 +74,17 @@ Satu ubin untuk satu pegawai. Mosaiknya terisi saat orang datang.
 
 ### Landing
 
-Token besar di hero bisa dicoba: pilih siapa yang berdiri di depan kamera, lalu ubinnya tersusun ulang.
+Wajah dan tanda terima di hero disusun dari ubin yang sama dan bisa dicoba: pilih siapa yang berdiri di depan kamera, lalu tanda terimanya terpasang baris demi baris.
 
 ![Landing Tessera saat video di ponsel ditolak](docs/showcase/landing-ditolak.webp)
+
+Bagian masalah memakai kasus yang diberitakan di Lebong, Cirebon, dan Brebes, satu ubin untuk satu orang, lengkap dengan sumber dan statusnya.
+
+![5.553 ubin merah, satu untuk setiap pegawai yang diduga absen palsu](docs/showcase/landing-masalah.webp)
+
+Satu absen juga bisa diputar maju mundur untuk melihat bukaan mata, arah wajah, dan skor yang dibaca di setiap saat.
+
+![Ponsel Dewi di samping grafik gerakan wajah](docs/showcase/landing-alur.webp)
 
 ## Logo
 
@@ -103,11 +111,11 @@ Pemeriksaan berhenti di kegagalan pertama dan sisanya ditandai "tidak diperiksa"
 | `packages/core` | Mesin verifikasi, geofence lingkaran dan poligon, sif lintas tengah malam, pratinjau ambang. Tanpa ketergantungan pada Flutter |
 | `packages/data` | 64 pegawai, 4 lokasi, dan sebulan riwayat dari seed tetap, beserta store yang dipakai kedua permukaan |
 | `apps/tessera` | Aplikasi pegawai (`/m`), konsol HR (`/console`), dan demo berdampingan (`/demo`) |
-| `site` | Landing statis di `/`, HTML dan CSS tanpa kerangka |
+| `site` | Landing statis di `/`, HTML, CSS, dan JavaScript tanpa kerangka |
 
 ## Belum ada
 
-- Kamera sungguhan dan model wajah di perangkat (direncanakan YuNet, SFace, dan MiniFASNet)
+- Penilaian wajah dari gambar kamera, dengan model di perangkat (direncanakan YuNet, SFace, dan MiniFASNet)
 - Penyimpanan antarkunjungan: demo kembali ke awal saat dimuat ulang
 - Absen pulang di demo, izin dan cuti, jadwal, kiosk, dan server
 - Build Android dan iOS yang sudah diuji di ponsel

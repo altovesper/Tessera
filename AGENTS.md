@@ -30,7 +30,7 @@ Sengaja **tidak** dibuat: pelacakan lokasi sepanjang hari, payroll, pencarian wa
 
 | Permukaan | Isi | Teknologi |
 |---|---|---|
-| Landing (`/`) | Cerita produk sesuai urutan bagian 3 standar, demo tanda terima kecil | HTML + CSS statis (ringan untuk SEO); semua demo memakai build Flutter |
+| Landing (`/`) | Cerita produk sesuai urutan bagian 3 standar, demo tanda terima kecil | HTML, CSS, dan JavaScript statis (ringan untuk SEO); semua demo memakai build Flutter |
 | Konsol web (`/console`) | Hari ini, Pegawai, Jadwal, Peta lokasi, Koreksi dan izin, Laporan, Pengaturan verifikasi, Audit, Panduan | Flutter web |
 | Aplikasi pegawai (Android, iOS, dan `/m` di browser) | Beranda, Absen (kamera), Tanda terima, Riwayat, Koreksi, Izin, Data biometrik saya | Flutter |
 | Kiosk (`/kiosk`) | Absen wajah bergantian di tablet pintu masuk | Flutter |
@@ -69,7 +69,7 @@ Versi dicek langsung di pub.dev, npm, dan kanal rilis Flutter pada 25 Des 2026.
 | Keamanan perangkat | freerasp | 9.2.1 | Root, emulator, dan hook terdeteksi; hasilnya masuk tanda terima |
 | Uji | package:test, flutter_test, integration_test | - | Mesin keputusan diuji lengkap, alur utama diuji di emulator |
 
-Status 25 Des 2026: demo web jalan di `/demo`, `/m`, dan `/console` dengan kamera simulasi dan data dari seed di memori. Landing statis ada di `site/` dan tampil di `/`. Berikutnya: kamera dan model wajah di perangkat, Drift, kiosk, lalu build Android.
+Status 25 Des 2026: demo web jalan di `/demo`, `/m`, dan `/console` dengan kamera simulasi atau kamera browser (skor wajah tetap simulasi) dan data dari seed di memori. Landing statis ada di `site/` dan tampil di `/`. Berikutnya: model wajah di perangkat, Drift, kiosk, lalu build Android.
 
 ## 5. Fitur kompleks yang dipamerkan
 

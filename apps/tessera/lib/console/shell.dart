@@ -7,6 +7,7 @@ import '../receipt.dart';
 import '../scope.dart';
 import '../theme.dart';
 import '../tiles.dart';
+import 'account.dart';
 import 'audit.dart';
 import 'corrections.dart';
 import 'guide.dart';
@@ -124,40 +125,43 @@ class _Nav extends StatelessWidget {
         border: Border(right: BorderSide(color: C.rule)),
       ),
       child: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: 76,
-                child: compact
-                    ? const Center(child: TesseraMark(size: 32))
-                    : const Padding(
-                        padding: EdgeInsets.only(left: 18),
-                        child: Align(alignment: Alignment.centerLeft, child: Lockup(size: 32)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: 76,
+                      child: compact
+                          ? const Center(child: TesseraMark(size: 32))
+                          : const Padding(
+                              padding: EdgeInsets.only(left: 18),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Lockup(size: 32),
+                              ),
+                            ),
+                    ),
+                    for (final s in Section.values) ...[
+                      if (s == Section.reports || s == Section.guide) const SizedBox(height: 18),
+                      _NavItem(
+                        section: s,
+                        selected: s == section,
+                        compact: compact,
+                        count: s == Section.corrections ? pending : 0,
+                        onTap: () => onNavigate(s),
                       ),
+                    ],
+                  ],
+                ),
               ),
-              for (final s in Section.values) ...[
-                if (s == Section.reports || s == Section.guide) const SizedBox(height: 18),
-                _NavItem(
-                  section: s,
-                  selected: s == section,
-                  compact: compact,
-                  count: s == Section.corrections ? pending : 0,
-                  onTap: () => onNavigate(s),
-                ),
-              ],
-              const SizedBox(height: 28),
-              if (!compact)
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 0, 16, 20),
-                  child: Text(
-                    'PT Arunika Logistik Nusantara\nMasuk sebagai Maya, HR',
-                    style: T.small,
-                  ),
-                ),
-            ],
-          ),
+            ),
+            AccountBlock(compact: compact),
+          ],
         ),
       ),
     );
