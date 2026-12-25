@@ -202,19 +202,42 @@ class _Home extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 26),
-                        Text(
-                          '${greeting(now)}, ${me.firstName}.',
-                          style: T.body.copyWith(fontSize: 17, color: C.onInk),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          counted == null ? hms(now) : 'Masuk ${hm(ws.localTime(counted.at))}',
-                          style: T.display.copyWith(
-                            fontSize: 44,
-                            letterSpacing: -1.4,
-                            color: Colors.white,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${greeting(now)}, ${me.firstName}.',
+                                    style: T.body.copyWith(fontSize: 17, color: C.onInk),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      counted == null
+                                          ? hms(now)
+                                          : 'Masuk ${hm(ws.localTime(counted.at))}',
+                                      style: T.display.copyWith(
+                                        fontSize: 44,
+                                        letterSpacing: -1.4,
+                                        color: Colors.white,
+                                        fontFeatures: const [FontFeature.tabularFigures()],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            // Today's token stays empty until an attempt lays its tiles.
+                            Seal(
+                              mine.firstOrNull?.verdict.checks ?? const [],
+                              size: 76,
+                              onDark: true,
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 6),
                         Row(
@@ -574,6 +597,8 @@ class _HistoryPage extends StatelessWidget {
                 onTap: () => _push(context, ReceiptPage(record: a)),
                 child: Row(
                   children: [
+                    Seal(a.verdict.checks, size: 38),
+                    const SizedBox(width: 12),
                     Expanded(child: TwoLine('${shortDate(a.at)}, ${hm(a.at)}', a.verdict.headline)),
                     const SizedBox(width: 8),
                     Text(

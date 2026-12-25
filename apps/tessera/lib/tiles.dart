@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:tessera_core/tessera_core.dart';
 import 'package:tessera_data/tessera_data.dart';
@@ -41,14 +42,124 @@ void paintMark(
     }
   }
   if (token <= 0) return;
-  final s = 36 * u * (0.7 + 0.3 * token);
-  canvas.drawRRect(
-    RRect.fromRectAndRadius(
-      Rect.fromCenter(center: box.center, width: s, height: s),
-      Radius.circular(2.4 * u),
+  final s = tokenSide * u * (0.7 + 0.3 * token);
+  final body = Path()
+    ..fillType = PathFillType.evenOdd
+    ..addRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: box.center, width: s, height: s),
+        Radius.circular(2.8 * u),
+      ),
+    );
+  if (box.width < 41) {
+    // The grout inside the T blurs at this size, so its tiles are fused.
+    final c = box.center;
+    body
+      ..addRect(Rect.fromLTRB(c.dx - 13 * u, c.dy - 15.5 * u, c.dx + 13 * u, c.dy - 7.5 * u))
+      ..addRect(Rect.fromLTRB(c.dx - 4 * u, c.dy - 7.5 * u, c.dx + 4 * u, c.dy + 15.5 * u));
+  } else {
+    for (final t in sevenTiles) {
+      body.addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            box.center.dx + t.left * u,
+            box.center.dy + t.top * u,
+            t.width * u,
+            t.height * u,
+          ),
+          Radius.circular(0.6 * u),
+        ),
+      );
+    }
+  }
+  canvas.drawPath(body, Paint()..color = accent.withValues(alpha: token.clamp(0, 1)));
+}
+
+const tokenSide = 46.0;
+
+/// The T, around the centre of the token. Three tiles across check the place,
+/// four down the stem check the device and the person, in [CheckKind] order.
+const sevenTiles = [
+  Rect.fromLTWH(-13, -15.5, 8, 8),
+  Rect.fromLTWH(-4, -15.5, 8, 8),
+  Rect.fromLTWH(5, -15.5, 8, 8),
+  Rect.fromLTWH(-4, -6.5, 8, 4.75),
+  Rect.fromLTWH(-4, -0.75, 8, 4.75),
+  Rect.fromLTWH(-4, 5, 8, 4.75),
+  Rect.fromLTWH(-4, 10.75, 8, 4.75),
+];
+
+/// The logo's token filled in by one attempt: an accepted one is the logo
+/// itself, a rejected one shows which tile broke.
+class Seal extends StatelessWidget {
+  const Seal(this.checks, {super.key, this.size = 40, this.onDark = false, this.settled});
+  final List<VerificationCheck> checks;
+  final double size;
+  final bool onDark;
+
+  /// How far each tile has been laid, 0 to 1. Null means all of them.
+  final double Function(CheckKind kind)? settled;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: checks.isEmpty
+        ? 'Belum ada pemeriksaan'
+        : '${checks.where((c) => c.result == CheckResult.pass).length} dari ${checks.length} pemeriksaan lulus',
+    child: CustomPaint(
+      size: Size.square(size),
+      painter: _SealPainter(checks, onDark, [
+        for (final k in CheckKind.values) settled?.call(k) ?? 1,
+      ]),
     ),
-    Paint()..color = accent.withValues(alpha: token.clamp(0, 1)),
   );
+}
+
+class _SealPainter extends CustomPainter {
+  const _SealPainter(this.checks, this.onDark, this.laid);
+  final List<VerificationCheck> checks;
+  final bool onDark;
+  final List<double> laid;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.width / tokenSide;
+    // A button attempt skips the camera, yet can still be accepted in full.
+    final whole =
+        checks.isNotEmpty &&
+        laid.every((v) => v >= 1) &&
+        checks.every((c) => c.result == CheckResult.pass);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(2.8 * u)),
+      Paint()..color = whole ? (onDark ? C.lapisLight : C.lapis) : (onDark ? C.inkRaised : C.ink),
+    );
+    for (final (i, kind) in CheckKind.values.indexed) {
+      final result = checks.where((c) => c.kind == kind).firstOrNull?.result;
+      final v = laid[i].clamp(0.0, 1.0);
+      final t = sevenTiles[i];
+      final center = size.center(Offset.zero) + t.center * u;
+      void tile(Color color, double scale) => canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: center, width: t.width * u * scale, height: t.height * u * scale),
+          Radius.circular(0.6 * u),
+        ),
+        Paint()..color = color,
+      );
+      final empty = whole
+          ? (onDark ? const Color(0xFF6A84EE) : const Color(0xFF4A69D4))
+          : C.inkLine;
+      tile(empty, 1);
+      if (v <= 0 || result == null || result == CheckResult.skipped) continue;
+      tile(switch (result) {
+        CheckResult.fail => C.failOnInk,
+        CheckResult.review => C.warnOnInk,
+        _ => whole ? (onDark ? C.ink : Colors.white) : C.onInk,
+      }, 0.5 + 0.5 * v);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SealPainter old) =>
+      old.checks != checks || old.onDark != onDark || !listEquals(old.laid, laid);
 }
 
 class TesseraMark extends StatelessWidget {
