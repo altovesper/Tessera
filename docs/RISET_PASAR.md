@@ -4,9 +4,9 @@ Dicari 15 dan 20 Des 2026 lewat pencarian web. Melengkapi `VALIDASI.md` (yang ju
 
 **Batasan jujur:** sebagian besar sumber adalah blog vendor dan halaman perbandingan milik pesaing, jadi bias. Gadjian dan LinovHR tidak punya rincian fitur biometrik di hasil pencarian. Belum ada aplikasi yang dicoba langsung.
 
-## Ringkasan untuk portofolio
+## Ringkasan
 
-**Kalimat kartu portofolio:** Tessera adalah absensi wajah dengan liveness dan geofence yang menjelaskan setiap keputusannya lewat tanda terima verifikasi, tanpa menyimpan foto wajah.
+**Kalimat kartu proyek:** Tessera adalah absensi wajah dengan liveness dan geofence yang menjelaskan setiap keputusannya lewat tanda terima verifikasi, tanpa menyimpan foto wajah.
 
 ### Masalah yang dihadapi
 1. **Titip absen.** Survei OnTheClock di AS menemukan 25% pekerja per jam pernah melakukan *buddy punching* dalam 12 bulan terakhir ([Stacker](https://stacker.com/stories/business-economy/time-theft-report-what-800-plus-hourly-workers-admit-about-life-clock)). Tidak ditemukan survei serupa untuk Indonesia; topik ini dibahas luas oleh vendor HR lokal ([Talenta](https://www.talenta.co/blog/buddy-punching/)).
