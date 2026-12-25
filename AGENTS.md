@@ -69,7 +69,7 @@ Versi dicek langsung di pub.dev, npm, dan kanal rilis Flutter pada 25 Des 2026.
 | Keamanan perangkat | freerasp | 9.2.1 | Root, emulator, dan hook terdeteksi; hasilnya masuk tanda terima |
 | Uji | package:test, flutter_test, integration_test | - | Mesin keputusan diuji lengkap, alur utama diuji di emulator |
 
-Status 25 Des 2026: demo web jalan di `/demo`, `/m`, dan `/console` dengan kamera simulasi dan data dari seed di memori. Berikutnya: kamera dan model wajah di perangkat, Drift, kiosk, landing, lalu build Android.
+Status 25 Des 2026: demo web jalan di `/demo`, `/m`, dan `/console` dengan kamera simulasi dan data dari seed di memori. Landing statis ada di `site/` dan tampil di `/`. Berikutnya: kamera dan model wajah di perangkat, Drift, kiosk, lalu build Android.
 
 ## 5. Fitur kompleks yang dipamerkan
 

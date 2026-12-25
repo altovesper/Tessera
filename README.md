@@ -1,43 +1,134 @@
+<div align="center">
+
+<img src="docs/brand/tessera-app-icon.png" alt="Logo Tessera" width="96" />
+
 # Tessera
 
-Face-verified staff attendance for companies with many work sites. Employees check in from their phone with their face and location; HR and supervisors manage everything from a web console. Every attempt produces a readable verification receipt that shows what was checked, the scores, and why it was accepted or rejected. Face photos are never stored, only numeric templates.
+**Absensi wajah yang memberi tanda terima.**
 
-**Status:** web demo. The employee app, the HR console and `/demo` run in the browser on fixed sample data. The camera is simulated; the decisions are made by the real verification engine. Names of companies and people in the demo data are fictional.
+Setiap absen melewati tujuh pemeriksaan. Hasil, skor, dan alasannya ditulis di satu tanda terima yang bisa dibaca pegawai dan HR.<br />
+Proyek [SCRIPTA Team](https://scripta.web.id).
 
-## Surfaces
+![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
+![go_router](https://img.shields.io/badge/go__router-18-0F1B2D)
+![OpenStreetMap](https://img.shields.io/badge/peta-OpenStreetMap-2449C4)
+![Lisensi](https://img.shields.io/badge/lisensi-MIT-0F1B2D)
 
-| Surface | Who | Built with |
+</div>
+
+![Demo Tessera: ponsel pegawai di samping konsol HR](docs/showcase/demo.webp)
+
+| | |
+|---|---|
+| **Masalah** | Absensi wajah biasanya hanya menjawab berhasil atau gagal. Pegawai tidak tahu kenapa ditolak, HR tidak punya bukti saat ada dugaan titip absen, dan orang khawatir fotonya disimpan. |
+| **Untuk siapa** | Perusahaan dengan banyak lokasi kerja: pegawai yang bergerak, supervisor lapangan, dan HR. |
+| **Yang kami bawakan** | Tujuh pemeriksaan yang bisa dijelaskan, batas lokasi yang digambar di peta, dan pratinjau akibat sebelum aturan diubah. |
+| **Teknologi** | Dart dan Flutter untuk web dan ponsel dari satu basis kode, dengan mesin keputusan dalam Dart murni. |
+
+**Status:** demo web. Kamera masih simulasi, sedangkan keputusannya dibuat oleh mesin verifikasi yang sebenarnya. Nama perusahaan dan orang di layar adalah karangan.
+
+## Masalah yang dihadapi
+
+1. **Penolakan tanpa alasan.** Pegawai yang datang tepat waktu ditolak karena GPS lemah, tetapi yang tampil hanya "gagal".
+2. **Titip absen.** Foto atau video rekan kerja diputar di depan kamera.
+3. **Batas lokasi yang kasar.** Gudang jarang berbentuk lingkaran, sehingga radius selalu terlalu luas atau terlalu sempit.
+4. **Aturan diubah sambil menebak.** Ambang yang diperketat bisa menolak puluhan orang yang benar, dan baru ketahuan besok paginya.
+5. **Kekhawatiran privasi.** Pegawai tidak tahu apa yang disimpan dan cara menghapusnya.
+
+## Yang kami bawakan
+
+| Masalah | Jawaban di Tessera |
+|---|---|
+| Penolakan tanpa alasan | **Tanda terima** untuk setiap percobaan, termasuk yang ditolak: hasil, angka, batas, dan langkah berikutnya |
+| Titip absen | **Gerakan acak, pemeriksaan foto atau layar, dan pencocokan** dengan templat pemilik akun |
+| Batas lokasi yang kasar | **Area lingkaran atau poligon** yang digeser langsung di peta, dengan jarak ke tepi |
+| Aturan ditebak | **Pratinjau akibat**: skor yang sudah ada dinilai ulang dengan ambang baru sebelum disimpan |
+| Privasi | **Tanpa foto tersimpan** dan templat bisa dihapus pemiliknya sendiri |
+
+## Untuk siapa
+
+| Persona | Konteks | Memakai |
 |---|---|---|
-| Web console | HR, supervisors, admins | Flutter web |
-| Employee app | Employees (Android, iOS, and `/m` in the browser) | Flutter |
-| `/demo` | Visitors; opens the phone app on phones, and a phone beside the console on desktop | Flutter web |
-| Kiosk, landing | Planned | Flutter, static HTML |
+| **Dewi, staf gudang** | Di gerbang, satu tangan, menjelang sif | Aplikasi pegawai di ponsel |
+| **Hendra, supervisor** | Meninjau absen yang ragu dan koreksi | Konsol web |
+| **Maya, HR** | Memantau 64 pegawai di 4 lokasi | Konsol web |
 
-## What works today
+## Tampilan
 
-- `packages/core`: the verification engine in pure Dart. It runs GPS accuracy, mock location, geofence (circle and polygon), device integrity, active liveness, passive liveness and face match in order, explains each result in one sentence, and sends grey-zone matches to review. It also covers shift status across midnight and a threshold impact preview.
-- `packages/data`: 64 employees, 4 sites and a month of history from a fixed seed, plus the store that both surfaces share.
-- `apps/tessera`: one Flutter app.
-  - Employee: check in, see the receipt with all seven checks, retry or request a correction, browse history, delete the face template.
-  - Console: a live mosaic of the workforce, people, geofence editing on a map, corrections, monthly recap with CSV export, face threshold with an impact preview, audit trail, and a guide.
-  - Six demo scenarios: the right person, a replayed video, someone else, outside the fence, weak GPS, and a borderline score.
+### Ponsel: pegawai
 
-Not there yet: real camera and on-device face models, storage between visits, check-out in the demo, leave requests, schedules, kiosk, landing, and server. Mock location cannot be detected reliably in a browser.
+| Beranda | Kamera simulasi | Diterima | Video ditolak |
+|---|---|---|---|
+| ![Beranda dengan token hari ini yang masih kosong](docs/showcase/ponsel-beranda.webp) | ![Bingkai pemindai dan perintah tengok ke kiri](docs/showcase/ponsel-kamera.webp) | ![Tanda terima yang diterima](docs/showcase/ponsel-diterima.webp) | ![Tanda terima yang ditolak di pemeriksaan wajah asli](docs/showcase/ponsel-ditolak.webp) |
 
-## Run it
+### Web: HR dan supervisor
 
-Requires Flutter 3.50 or newer.
+Satu ubin untuk satu pegawai. Mosaiknya terisi saat orang datang.
+
+![Konsol Hari ini](docs/showcase/hari-ini.webp)
+
+| Batas lokasi di peta | Ambang dengan pratinjau akibat |
+|---|---|
+| ![Batas Gudang Cikarang di peta](docs/showcase/lokasi-kerja.webp) | ![Sebaran skor kecocokan wajah](docs/showcase/verifikasi.webp) |
+
+### Landing
+
+Token besar di hero bisa dicoba: pilih siapa yang berdiri di depan kamera, lalu ubinnya tersusun ulang.
+
+![Landing Tessera saat video di ponsel ditolak](docs/showcase/landing-ditolak.webp)
+
+## Logo
+
+Huruf T di dalam token tersusun dari tujuh ubin, satu untuk setiap pemeriksaan. Palangnya memeriksa tempat, batangnya memeriksa ponsel dan orang. Di aplikasi, token yang sama diwarnai oleh hasil absen yang sebenarnya, sehingga absen yang lulus semua adalah logo Tessera itu sendiri.
+
+Cerita lengkapnya, termasuk enam arah yang digambar dan alasan pemilihannya, ada di [`docs/brand`](docs/brand/README.md). Buka `docs/brand/index.html` untuk versi presentasi.
+
+## Cara kerja
+
+```mermaid
+flowchart LR
+  A[Lokasi] --> B[Akurasi GPS] --> C[Keaslian lokasi] --> D[Area kerja]
+  D --> E[Perangkat] --> F[Tantangan gerak] --> G[Wajah asli] --> H[Kecocokan wajah]
+  H --> I{Keputusan}
+  I --> J[Diterima]
+  I --> K[Perlu tinjau]
+  I --> L[Ditolak]
+```
+
+Pemeriksaan berhenti di kegagalan pertama dan sisanya ditandai "tidak diperiksa". Skor wajah yang sedikit di bawah ambang masuk ke supervisor.
+
+| Paket | Isi |
+|---|---|
+| `packages/core` | Mesin verifikasi, geofence lingkaran dan poligon, sif lintas tengah malam, pratinjau ambang. Tanpa ketergantungan pada Flutter |
+| `packages/data` | 64 pegawai, 4 lokasi, dan sebulan riwayat dari seed tetap, beserta store yang dipakai kedua permukaan |
+| `apps/tessera` | Aplikasi pegawai (`/m`), konsol HR (`/console`), dan demo berdampingan (`/demo`) |
+| `site` | Landing statis di `/`, HTML dan CSS tanpa kerangka |
+
+## Belum ada
+
+- Kamera sungguhan dan model wajah di perangkat (direncanakan YuNet, SFace, dan MiniFASNet)
+- Penyimpanan antarkunjungan: demo kembali ke awal saat dimuat ulang
+- Absen pulang di demo, izin dan cuti, jadwal, kiosk, dan server
+- Build Android dan iOS yang sudah diuji di ponsel
+
+Lokasi palsu tidak bisa dideteksi secara andal di browser. Pelacakan sepanjang hari, pencarian wajah 1:N, dan penggajian sengaja tidak dibuat.
+
+## Menjalankan
+
+Butuh Flutter 3.50 atau lebih baru.
 
 ```
 flutter pub get
 cd apps/tessera
 flutter build web --no-web-resources-cdn
+dart run tool/compose.dart
 dart run tool/serve.dart
 ```
 
-Then open http://localhost:8801/demo. The map tiles come from OpenStreetMap and need a connection.
+Buka http://localhost:8801 untuk landing atau http://localhost:8801/demo untuk demo. Ubin peta diambil dari OpenStreetMap dan butuh koneksi. `tool/compose.dart` memasang landing di depan hasil build Flutter; server lain perlu mengarahkan alamat tanpa berkas ke `app.html`.
 
-## Tests
+## Pengujian
 
 ```
 (cd packages/core && dart test)
@@ -45,20 +136,17 @@ Then open http://localhost:8801/demo. The map tiles come from OpenStreetMap and 
 (cd apps/tessera && flutter test)
 ```
 
-The app tests render every console section at five widths from 390 to 1920 px, where an overflow fails the test, and walk through the check-in, rejection, correction and template deletion flows.
+Uji aplikasi membuka setiap bagian konsol di lima lebar dari 390 sampai 1920 px, dan luapan tata letak membuat uji gagal. Alur absen, penolakan, koreksi, dan penghapusan templat juga dijalankan.
 
-## Stack
+## Dokumen
 
-In use: Flutter 3.50 and Dart 3.14, material_ui, go_router, flutter_map with OpenStreetMap, and Lucide icons. Planned: Drift for storage and on-device computer vision with YuNet, SFace and MiniFASNet. Versions and reasons are in `AGENTS.md`.
-
-## Documents
-
-| File | Contents |
+| Berkas | Isi |
 |---|---|
-| `docs/RISET_PASAR.md` | Competitors and feature matrix |
-| `docs/RISET_TEKNIS.md` | Platform, model licences and the vision pipeline |
-| `docs/FONDASI.md` | Positioning, personas, surfaces, flows |
-| `docs/ERD.md` | Data model and integrity rules |
-| `docs/brand/ARAH.md` | Visual direction and logo draft |
+| [`docs/RISET_PASAR.md`](docs/RISET_PASAR.md) | Pembanding dan matriks fitur |
+| [`docs/RISET_TEKNIS.md`](docs/RISET_TEKNIS.md) | Platform, lisensi model, dan rancangan pipeline wajah |
+| [`docs/FONDASI.md`](docs/FONDASI.md) | Posisi, persona, permukaan, dan alur |
+| [`docs/ERD.md`](docs/ERD.md) | Model data dan aturan integritas |
+| [`docs/brand`](docs/brand/README.md) | Cerita logo, konstruksi, dan arah visual |
+| [`docs/showcase`](docs/showcase/README.md) | Tangkapan layar |
 
-Built by SCRIPTA Team.
+Kode berlisensi MIT. Peta © kontributor OpenStreetMap.
