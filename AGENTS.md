@@ -42,6 +42,8 @@ Data demo berjalan di browser lewat SQLite (WebAssembly) dengan seed tetap, mema
 
 Versi dicek langsung di pub.dev, npm, dan kanal rilis Flutter pada 25 Des 2026.
 
+**Sudah dipakai:** Dart, Flutter, pub workspaces, go_router, flutter_map + latlong2, lucide_icons_flutter, dan `material_ui` 1.14 (sejak Flutter 3.47 Material dipisah dari SDK). State memakai `AttendanceStore` sendiri di `packages/data` lewat `InheritedNotifier`, grafik digambar dengan `CustomPainter`, dan huruf dibundel di `assets/fonts`. Karena itu Riverpod, freezed, fl_chart, dan google_fonts belum diperlukan; tambahkan hanya bila ada kebutuhan nyata. **Baris lain di tabel masih rencana.**
+
 | Bagian | Teknologi | Versi | Kenapa |
 |---|---|---|---|
 | Bahasa | Dart | 3.14.4 | Satu bahasa untuk domain, aplikasi, dan server |
@@ -67,7 +69,7 @@ Versi dicek langsung di pub.dev, npm, dan kanal rilis Flutter pada 25 Des 2026.
 | Keamanan perangkat | freerasp | 9.2.1 | Root, emulator, dan hook terdeteksi; hasilnya masuk tanda terima |
 | Uji | package:test, flutter_test, integration_test | - | Mesin keputusan diuji lengkap, alur utama diuji di emulator |
 
-Yang belum terpasang: Flutter di mesin ini masih 3.41.9 dan 3.45 pre (lewat fvm). Flutter 3.50.4 perlu diunduh sebelum tahap aplikasi.
+Status 25 Des 2026: demo web jalan di `/demo`, `/m`, dan `/console` dengan kamera simulasi dan data dari seed di memori. Berikutnya: kamera dan model wajah di perangkat, Drift, kiosk, landing, lalu build Android.
 
 ## 5. Fitur kompleks yang dipamerkan
 

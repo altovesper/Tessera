@@ -18,8 +18,8 @@ final class ThresholdImpact {
 CheckResult _classify(double s, double threshold, double floor) => s >= threshold
     ? CheckResult.pass
     : s >= floor
-        ? CheckResult.review
-        : CheckResult.fail;
+    ? CheckResult.review
+    : CheckResult.fail;
 
 /// Replays recorded face-match scores against [next] before the admin saves it.
 ThresholdImpact previewThreshold({

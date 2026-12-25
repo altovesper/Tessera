@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tessera, absensi wajah untuk perusahaan. Setiap absen punya tanda terima yang menjelaskan apa yang diperiksa dan kenapa diterima atau ditolak.">
+  <meta name="theme-color" content="#0F1B2D">
+  <title>Tessera</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0F1B2D; }
+    #boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; color: #A9B5C9; font: 15px/1.4 system-ui, sans-serif; }
+    #boot rect { animation: lay 1.4s ease-in-out infinite alternate; }
+    #boot rect:nth-child(3n) { animation-delay: .2s; }
+    #boot rect:nth-child(3n + 1) { animation-delay: .4s; }
+    @keyframes lay { from { opacity: .3; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { #boot rect { animation: none; } }
+  </style>
+</head>
+<body>
+  <div id="boot" role="status"><svg width="72" height="72" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect x="8.00" y="8.00" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="23.50" y="8.00" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="8.00" y="23.50" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="75.00" y="8.00" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="59.50" y="8.00" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="75.00" y="23.50" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="8.00" y="75.00" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="23.50" y="75.00" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="8.00" y="59.50" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="75.00" y="75.00" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="59.50" y="75.00" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="75.00" y="59.50" width="13" height="13" rx="1.6" fill="#E9EDF5"/><rect x="30.0" y="30.0" width="36" height="36" rx="2.4" fill="#7D97FF"/></svg><span>Menyiapkan Tessera</span></div>
+  <script>addEventListener('flutter-first-frame', () => document.getElementById('boot')?.remove());</script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

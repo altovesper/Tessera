@@ -1,0 +1,10 @@
+name: tessera_data
+description: Deterministic demo organization and the in-memory attendance store.
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.11.0
+dependencies:
+  tessera_core: any
+dev_dependencies:
+  test: ^1.26.0
