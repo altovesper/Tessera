@@ -36,7 +36,7 @@ class GuideBody extends StatelessWidget {
     ),
   ];
   static const _missing = [
-    'Kamera sungguhan. Pemindaian di demo ini simulasi; mesin keputusan dan ambangnya sungguhan.',
+    'Penilaian wajah dari kamera. Kameramu bisa dinyalakan di layar absen, tetapi skor wajahnya masih simulasi.',
     'Penyimpanan. Data kembali seperti semula saat halaman dimuat ulang.',
     'Absen pulang. Jam demo berjalan di pagi hari, jadi alur yang dipamerkan adalah absen masuk.',
     'Pengajuan izin dan cuti, penyusunan jadwal, dan mode kiosk tablet.',
