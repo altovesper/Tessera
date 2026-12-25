@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tessera: absensi wajah dengan tanda terima</title>
+<meta name="description" content="Tessera memeriksa tujuh hal pada setiap absen wajah, lalu menuliskan hasil dan alasannya di satu tanda terima. Aplikasi pegawai dan konsol HR dalam satu produk.">
+<meta name="theme-color" content="#0F1B2D">
+<meta property="og:title" content="Tessera: absensi wajah dengan tanda terima">
+<meta property="og:description" content="Tujuh pemeriksaan pada setiap absen, dengan hasil dan alasan yang bisa dibaca.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<link rel="icon" type="image/svg+xml" href="/landing/favicon.svg">
+<link rel="preload" href="/landing/instrument-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/landing/style.css">
+<script type="module" src="/landing/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#isi">Langsung ke isi</a>
+
+<header class="band hero">
+  <nav class="w nav" aria-label="Utama">
+    <a href="/" class="brand"><img src="/landing/tessera-lockup-small-reverse.svg" alt="Tessera" width="147" height="38"></a>
+    <div class="links">
+      <a href="#fitur">Fitur</a>
+      <a href="#ambang">Coba ambang</a>
+      <a href="#cara-kerja">Cara kerja</a>
+      <a class="btn light small" href="/demo">Buka demo</a>
+    </div>
+  </nav>
+  <div class="w hero-grid">
+    <div>
+      <h1>Setiap absen punya tanda terima.</h1>
+      <p class="lead">Absen wajah yang hanya menjawab berhasil atau gagal membuat pegawai bingung dan HR menebak. Tessera memeriksa tujuh hal, lalu menuliskan hasil dan alasannya.</p>
+      <div class="actions">
+        <a class="btn light" href="/demo">Buka demo</a>
+        <a class="btn line" href="#fitur">Lihat fiturnya</a>
+      </div>
+      <p class="aside">Tanpa membuat akun. Di laptop, ponsel pegawai dan konsol HR tampil berdampingan.</p>
+    </div>
+    <div class="token" id="token">
+      <ol class="tiles" id="tiles">
+        <li><span>Akurasi GPS</span><b>9 m</b></li>
+        <li><span>Keaslian lokasi</span><b>Asli</b></li>
+        <li><span>Area kerja</span><b>Di dalam</b></li>
+        <li><span>Perangkat</span><b>Utuh</b></li>
+        <li><span>Tantangan gerak</span><b>2 dari 2</b></li>
+        <li><span>Wajah asli</span><b>0,96</b></li>
+        <li><span>Kecocokan wajah</span><b>0,64</b></li>
+      </ol>
+      <fieldset class="who" id="who">
+        <legend>Siapa di depan kamera?</legend>
+        <label><input type="radio" name="who" value="own" checked><span>Dewi sendiri</span></label>
+        <label><input type="radio" name="who" value="replay"><span>Video di ponsel</span></label>
+        <label><input type="radio" name="who" value="stranger"><span>Orang lain</span></label>
+        <label><input type="radio" name="who" value="outside"><span>Dewi di luar area</span></label>
+      </fieldset>
+      <p class="verdict" id="verdict" role="status"><b>Diterima</b><span>Masuk 07.56, empat menit sebelum sif.</span></p>
+    </div>
+  </div>
+  <div class="edge" aria-hidden="true"></div>
+</header>
+
+<main id="isi">
+<section id="fitur"><div class="w">
+  <div class="head">
+    <h2>Pegawai tahu hasilnya, dan tahu sebabnya</h2>
+    <p>Dewi membuka aplikasi di gerbang gudang, mengikuti dua gerakan acak, lalu membaca hasilnya. Bila ditolak, tanda terima menyebut pemeriksaan yang gagal dan langkah berikutnya.</p>
+  </div>
+  <ol class="phones">
+    <li><img src="/landing/phone-home.webp" alt="Beranda aplikasi pegawai: jam, jarak ke batas gudang, dan token hari ini yang masih kosong" width="780" height="1688" loading="lazy"><h3>Sampai di gerbang</h3><p>Token hari ini masih kosong. Aplikasi sudah menghitung jarak Dewi ke batas gudang.</p></li>
+    <li><img src="/landing/phone-scan.webp" alt="Layar kamera simulasi dengan bingkai ubin dan perintah tengok ke kiri" width="780" height="1688" loading="lazy"><h3>Ikuti gerakannya</h3><p>Perintahnya acak, jadi rekaman lama tidak bisa dipakai. Ubin terisi satu per satu.</p></li>
+    <li><img src="/landing/phone-receipt.webp" alt="Tanda terima absen diterima dengan hasil tiap pemeriksaan" width="780" height="1688" loading="lazy"><h3>Baca hasilnya</h3><p>Setiap baris memuat angka dan batasnya. Tidak ada skor misterius.</p></li>
+    <li><img src="/landing/replay-receipt.webp" alt="Tanda terima absen ditolak karena kamera melihat layar ponsel" width="780" height="1688" loading="lazy"><h3>Ditolak pun jelas</h3><p>Video di layar ponsel tertangkap di ubin keenam. Koreksi bisa diajukan dari sini.</p></li>
+  </ol>
+</div></section>
+
+<section class="white"><div class="w split">
+  <div class="text">
+    <h2>Batas gudang digambar di peta</h2>
+    <p>Gudang jarang berbentuk lingkaran. Geser titiknya mengikuti pagar, dan absen berikutnya memakai batas yang baru.</p>
+    <p>Setiap percobaan tampil sebagai ubin kecil. Yang berada di luar pagar langsung terlihat, lengkap dengan jaraknya ke tepi.</p>
+    <p class="quiet">Empat lokasi contoh berada di dua zona waktu. Jam absen selalu memakai waktu setempat.</p>
+    <a class="more" href="/console/sites">Buka peta di konsol</a>
+  </div>
+  <img class="shot" src="/landing/web-sites.webp" alt="Konsol lokasi kerja: batas Gudang Cikarang digambar dengan lima titik di atas peta" width="2160" height="1350" loading="lazy">
+</div></section>
+
+<section id="ambang"><div class="w">
+  <div class="head">
+    <h2>Lihat akibatnya sebelum mengubah aturan</h2>
+    <p>Ambang yang terlalu ketat menolak pegawai yang benar. Terlalu longgar, titip absen lolos. Geser garisnya dan lihat keputusan mana yang berubah pada <span id="total">353</span> pencocokan data contoh.</p>
+  </div>
+  <div class="plot">
+    <div class="plot-top">
+      <output id="impact" for="range">Tidak ada keputusan yang berubah pada ambang bawaan.</output>
+      <b id="value">0,36</b>
+    </div>
+    <canvas id="scores" role="img" aria-label="Sebaran skor kecocokan wajah, satu ubin per percobaan"></canvas>
+    <label class="range"><span class="sr">Ambang kecocokan wajah</span><input id="range" type="range" min="0.2" max="0.7" step="0.005" value="0.363"></label>
+    <ul class="legend"><li class="fail">Ditolak <b id="n-fail">2</b></li><li class="review">Perlu tinjau <b id="n-review">1</b></li><li class="pass">Diterima <b id="n-pass">350</b></li></ul>
+  </div>
+</div></section>
+
+<section class="white"><div class="w">
+  <div class="head">
+    <h2>Satu pagi, dua layar</h2>
+    <p>Pegawai yang bergerak memakai ponsel. HR dan supervisor bekerja di web. Absen yang dibuat di ponsel langsung mengisi satu ubin di konsol.</p>
+  </div>
+  <div class="duo">
+    <img class="shot" src="/landing/web-today.webp" alt="Konsol HR: 64 pegawai sebagai mosaik ubin per lokasi, dan daftar absen terbaru" width="2160" height="1350" loading="lazy">
+    <img class="hand" src="/landing/phone-done.webp" alt="Ponsel Dewi setelah absen masuk pukul 07.56" width="780" height="1688" loading="lazy">
+  </div>
+  <dl class="roles">
+    <div><dt>Dewi, staf gudang</dt><dd>Di ponsel: absen, membaca tanda terima, mengajukan koreksi, dan menghapus templat wajahnya sendiri.</dd></div>
+    <div><dt>Hendra, supervisor</dt><dd>Di web: meninjau absen yang ragu dan memutuskan koreksi dengan bukti pemeriksaannya.</dd></div>
+    <div><dt>Maya, HR</dt><dd>Di web: memantau 64 pegawai, mengatur batas dan ambang, lalu mengekspor rekap bulanan.</dd></div>
+  </dl>
+</div></section>
+
+<section class="band deep" id="cara-kerja">
+  <div class="w">
+    <div class="head">
+      <h2>Cara kerjanya</h2>
+      <p>Tujuh pemeriksaan berjalan berurutan dan berhenti di kegagalan pertama. Mesin keputusannya ditulis dalam Dart murni, sehingga web dan ponsel selalu memberi jawaban yang sama.</p>
+    </div>
+    <ol class="flow">
+      <li><h3>Tempat</h3><p>Akurasi GPS, keaslian lokasi, dan jarak ke batas area. Kamera belum dinilai bila orangnya tidak berada di lokasi.</p></li>
+      <li><h3>Ponsel dan orang</h3><p>Keutuhan perangkat, gerakan acak, tanda foto atau layar, lalu kecocokan dengan templat pemilik akun.</p></li>
+      <li><h3>Keputusan</h3><p>Diterima, ditolak, atau perlu tinjau. Skor yang sedikit di bawah ambang diserahkan ke supervisor.</p></li>
+      <li><h3>Catatan</h3><p>Absen tidak pernah ditimpa. Koreksi menjadi catatan baru, dan perubahan aturan masuk jejak audit.</p></li>
+    </ol>
+    <div class="store">
+      <div><h3>Yang disimpan</h3><ul><li>Templat wajah berupa deret angka</li><li>Skor dan hasil setiap pemeriksaan</li><li>Jam, lokasi kerja, dan jarak ke batas</li></ul></div>
+      <div><h3>Yang tidak pernah disimpan</h3><ul><li>Foto atau video dari kamera</li><li>Perjalanan pegawai di luar saat absen</li><li>Templat yang sudah dihapus pemiliknya</li></ul></div>
+      <div><h3>Dibangun dengan</h3><ul><li>Flutter dan Dart, satu basis kode untuk web dan ponsel</li><li>Mesin keputusan yang diuji tabel dan uji properti</li><li>Peta OpenStreetMap</li></ul></div>
+    </div>
+    <p class="honest"><b>Status demo.</b> Kamera di demo masih simulasi dan datanya karangan yang tersimpan di memori browser. Model wajah di perangkat, kiosk, dan server belum terpasang.</p>
+  </div>
+</section>
+
+<section><div class="w split even">
+  <div class="text">
+    <h2>Yang sengaja tidak dibuat</h2>
+    <p>Alat absensi mudah berubah menjadi alat pengawasan. Tiga hal ini kami tinggalkan sejak awal.</p>
+  </div>
+  <dl class="nots">
+    <div><dt>Pelacakan sepanjang hari</dt><dd>Lokasi hanya dibaca saat tombol absen ditekan.</dd></div>
+    <div><dt>Mencari wajah di kerumunan</dt><dd>Wajah hanya dibandingkan dengan templat pemilik akun itu sendiri.</dd></div>
+    <div><dt>Penggajian</dt><dd>Rekap bisa diekspor ke CSV untuk dipakai sistem gaji yang sudah ada.</dd></div>
+  </dl>
+</div></section>
+</main>
+
+<footer class="band foot">
+  <div class="edge top" aria-hidden="true"></div>
+  <div class="w">
+    <div class="cta">
+      <h2>Coba tolak absennya sendiri.</h2>
+      <p>Pilih skenario di ponsel Dewi, lalu lihat konsol Maya berubah.</p>
+      <a class="btn light" href="/demo">Buka demo</a>
+    </div>
+    <div class="cols">
+      <div class="by"><img src="/landing/scripta.webp" alt="SCRIPTA" height="72"><p>Dibangun oleh SCRIPTA Team, dari riset dan model data sampai aplikasi web dan ponsel.</p><a href="https://scripta.web.id">scripta.web.id</a></div>
+      <div><h3>Coba</h3><a href="/demo">Demo berdampingan</a><a href="/m">Aplikasi pegawai</a><a href="/console/today">Konsol HR</a></div>
+      <div><h3>Pelajari</h3><a href="#ambang">Coba ambang</a><a href="#cara-kerja">Cara kerja</a><a href="/console/guide">Panduan</a></div>
+      <div><h3>Tentang</h3><a href="https://github.com/altovesper/Tessera">Kode sumber</a><a href="https://scripta.web.id">SCRIPTA Team</a></div>
+    </div>
+    <p class="fine">Nama perusahaan dan orang di layar adalah karangan. Peta oleh kontributor OpenStreetMap.</p>
+  </div>
+</footer>
+</body>
+</html>
