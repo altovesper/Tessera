@@ -4,6 +4,7 @@ import 'package:tessera_data/tessera_data.dart';
 
 import 'labels.dart';
 import 'theme.dart';
+import 'tiles.dart';
 
 /// The verification receipt: one tile per check, laid into a single column.
 class Receipt extends StatefulWidget {
@@ -58,19 +59,40 @@ class _ReceiptState extends State<Receipt> with SingleTickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (v.decision != Decision.accepted)
-            Text(v.decision.label, style: T.strong.copyWith(color: v.decision.color)),
-          Text(
-            v.headline,
-            style: T.title.copyWith(
-              fontSize: 21,
-              color: v.decision == Decision.accepted ? C.pass : C.text,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (v.decision != Decision.accepted)
+                      Text(v.decision.label, style: T.strong.copyWith(color: v.decision.color)),
+                    Text(
+                      v.headline,
+                      style: T.title.copyWith(
+                        fontSize: 21,
+                        color: v.decision == Decision.accepted ? C.pass : C.text,
+                      ),
+                    ),
+                    if (v.nextStep != null) ...[
+                      const SizedBox(height: 6),
+                      Text(v.nextStep!, style: T.body.copyWith(color: C.muted)),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              AnimatedBuilder(
+                animation: _lay,
+                builder: (context, _) => Seal(
+                  v.checks,
+                  size: 84,
+                  settled: (k) => ((_lay.value * 620 - k.index * 40) / 240).clamp(0, 1),
+                ),
+              ),
+            ],
           ),
-          if (v.nextStep != null) ...[
-            const SizedBox(height: 6),
-            Text(v.nextStep!, style: T.body.copyWith(color: C.muted)),
-          ],
           const SizedBox(height: 16),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,

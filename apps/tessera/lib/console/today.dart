@@ -1,6 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tessera_core/tessera_core.dart';
 import 'package:tessera_data/tessera_data.dart';
 
 import '../labels.dart';
@@ -216,8 +215,8 @@ class TodayBody extends StatelessWidget {
                       ),
                     const SizedBox(width: 12),
                     if (box.maxWidth > 480) ...[
-                      CheckStrip(a.verdict.checks),
-                      const SizedBox(width: 16),
+                      Seal(a.verdict.checks, size: 38),
+                      const SizedBox(width: 10),
                     ],
                     SizedBox(
                       width: 92,
@@ -275,36 +274,4 @@ class TodayBody extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Seven small tiles summarizing one receipt.
-class CheckStrip extends StatelessWidget {
-  const CheckStrip(this.checks, {super.key});
-  final List<VerificationCheck> checks;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label:
-        '${checks.where((c) => c.result == CheckResult.pass).length} dari ${checks.length} pemeriksaan lulus',
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final c in checks)
-          Container(
-            width: 11,
-            height: 11,
-            margin: const EdgeInsets.only(right: 2),
-            decoration: BoxDecoration(
-              color: switch (c.result) {
-                CheckResult.pass => C.lapis,
-                CheckResult.fail => C.fail,
-                CheckResult.review => const Color(0xFFC98A1B),
-                CheckResult.skipped => const Color(0xFFDDE1E8),
-              },
-              borderRadius: BorderRadius.circular(1.5),
-            ),
-          ),
-      ],
-    ),
-  );
 }
