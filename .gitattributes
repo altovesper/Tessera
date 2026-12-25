@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.onnx binary
+*.tflite binary
+docs/** linguist-documentation
+site/** linguist-vendored
+*.g.dart linguist-generated
+*.freezed.dart linguist-generated

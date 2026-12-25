@@ -1,0 +1,13 @@
+.dart_tool/
+build/
+.claude/
+.env
+*.iml
+.idea/
+.vscode/
+coverage/
+/apps/*/android/.gradle/
+/apps/*/ios/Pods/
+/apps/*/web/models/*.onnx
+/apps/*/assets/models/*.tflite
+pubspec_overrides.yaml
