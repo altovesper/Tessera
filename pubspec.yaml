@@ -4,5 +4,6 @@ environment:
   sdk: ^3.11.0
 workspace:
   - packages/core
+  - packages/data
 dev_dependencies:
   lints: ^6.0.0
