@@ -123,11 +123,11 @@ class _SealPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final u = size.width / tokenSide;
-    // A button attempt skips the camera, yet can still be accepted in full.
+    // Skipped tiles stay faint: a browser cannot vouch for the device, for one.
     final whole =
         checks.isNotEmpty &&
         laid.every((v) => v >= 1) &&
-        checks.every((c) => c.result == CheckResult.pass);
+        checks.every((c) => c.result == CheckResult.pass || c.result == CheckResult.skipped);
     canvas.drawRRect(
       RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(2.8 * u)),
       Paint()..color = whole ? (onDark ? C.lapisLight : C.lapis) : (onDark ? C.inkRaised : C.ink),

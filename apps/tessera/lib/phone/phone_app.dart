@@ -161,6 +161,23 @@ class _Home extends StatelessWidget {
     if (next != null) onScenario(next);
   }
 
+  /// One sentence about this person's own rhythm, from the week shown above it.
+  static String _habit(List<WorkDay> days, int startMinute) {
+    final arrivals = [
+      for (final d in days)
+        if (d.checkIn case final t?) t.hour * 60 + t.minute,
+    ];
+    if (arrivals.isEmpty) return 'Belum ada absen pekan lalu.';
+    final mean = (arrivals.reduce((a, b) => a + b) / arrivals.length).round();
+    final early = startMinute - mean;
+    final when = early > 0
+        ? '$early menit sebelum sif dimulai'
+        : early == 0
+        ? 'tepat saat sif dimulai'
+        : '${-early} menit setelah sif dimulai';
+    return 'Rata-rata kamu masuk pukul ${minuteOfDay(mean)}, $when.';
+  }
+
   static String _countdown(Duration d) {
     final late = d.isNegative;
     final s = d.inSeconds.abs();
@@ -286,8 +303,13 @@ class _Home extends StatelessWidget {
                     ),
                     const Divider(height: 28),
                     const Text('Lima hari kerja terakhir', style: T.strong),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 14),
                     _Week(store.history(me.code).take(5).toList()),
+                    const SizedBox(height: 16),
+                    Text(
+                      _habit(store.history(me.code).take(5).toList(), me.shift.startMinute),
+                      style: T.body,
+                    ),
                   ],
                 ),
               ),
