@@ -1,6 +1,6 @@
-# Tessera: arah visual (draf 25 Des 2026)
+# Tessera: arah visual
 
-Draf untuk disetujui sebelum tahap desain. Menggantikan token lama di `FONDASI.md` bagian 7 setelah disetujui.
+Ditetapkan 25 Des 2026. Menggantikan token lama di `FONDASI.md` bagian 7.
 
 ## Dunia visual: ubin dan token
 
@@ -45,10 +45,8 @@ Lapis dipilih karena biru adalah warna kepercayaan di perangkat lunak korporat, 
 - **Pita kepala konsol:** `ink` dengan pola ubin halus (opasitas rendah), sapaan dan ringkasan hari ini, tepi bawah bergerigi ubin yang mengalir ke isi.
 - **Peta:** area lokasi sebagai poligon bergaris lapis; titik absen sebagai ubin kecil hijau atau merah.
 
-## Logo (draf)
+- **Token hasil absen:** token dari logo dengan tujuh ubin berwarna sesuai hasil pemeriksaan. Muncul di beranda ponsel, layar kamera, tanda terima, dan daftar absen di konsol.
 
-Berkas di folder ini: `tessera-mark.svg`, `tessera-mark-reverse.svg`, `tessera-mark-mono.svg`, `tessera-lockup.svg`, `tessera-lockup-reverse.svg`, `tessera-app-icon.svg`, `favicon.svg`. Eksplorasi di `explore/`.
+## Logo
 
-Konstruksi: kisi 96 unit, ubin 13 unit dengan celah 2,5 unit, tiga ubin per sudut membentuk bingkai pemindai, token 36 unit di tengah. Tetap terbaca di 20 px.
-
-Yang masih dikerjakan di tahap desain: wordmark diubah menjadi kurva (tidak bergantung huruf terpasang), lembar konstruksi, varian ikon Android adaptif, dan uji berdampingan dengan logo SantriLink dan Mercu.
+Alasan, konstruksi, dan aturan pakai ada di `README.md`, versi untuk dipresentasikan ada di `index.html`.
