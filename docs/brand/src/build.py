@@ -33,9 +33,9 @@ def wordmark(size, x, baseline, tracking=-0.02):
     return "".join(out), x - tracking * size
 
 
-def lockup(a, b, ink):
+def lockup(a, b, ink, small=False):
     d, right = wordmark(69, 118, 72)
-    return svg(mark(a, b) + f'<path fill="{ink}" d="{d}"/>', box=f"0 0 {right + 4:.0f} 96", label="Tessera")
+    return svg(mark(a, b, small) + f'<path fill="{ink}" d="{d}"/>', box=f"0 0 {right + 4:.0f} 96", label="Tessera")
 
 
 def icon(radius=0, scale=0.74):
@@ -119,6 +119,8 @@ def main():
         "tessera-mark-small-reverse.svg": svg(mark(PAPER, LIGHT, small=True)),
         "tessera-lockup.svg": lockup(INK, LAPIS, INK),
         "tessera-lockup-reverse.svg": lockup(PAPER, LIGHT, "#FFFFFF"),
+        "tessera-lockup-small.svg": lockup(INK, LAPIS, INK, True),
+        "tessera-lockup-small-reverse.svg": lockup(PAPER, LIGHT, "#FFFFFF", True),
         "tessera-app-icon.svg": icon(),
         "favicon.svg": FAVICON,
         "explore/construction.svg": construction(),

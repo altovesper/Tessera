@@ -65,6 +65,7 @@ Hijau, kuning tua, dan merah milik hasil pemeriksaan, tidak pernah dipakai untuk
 | Berkas | Untuk |
 |---|---|
 | `tessera-lockup.svg`, `-reverse.svg` | Kepala halaman dan dokumen |
+| `tessera-lockup-small.svg`, `-small-reverse.svg` | Lockup di bawah 41 px, misalnya di navigasi |
 | `tessera-mark.svg`, `-reverse.svg`, `-mono.svg` | Tanda mandiri |
 | `tessera-mark-small.svg`, `-small-reverse.svg` | Di bawah 41 px |
 | `tessera-app-icon.svg`, `.png` | Ikon aplikasi, 1024 px |
