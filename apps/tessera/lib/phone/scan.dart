@@ -168,38 +168,37 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Semantics(
-                            liveRegion: true,
-                            child: SizedBox(
-                              height: 58,
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  _prompt(t),
-                                  style: T.display.copyWith(
-                                    fontSize: 23,
-                                    letterSpacing: -0.3,
-                                    color: rejected ? accent : Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
                           Row(
                             children: [
-                              for (final c in _verdict.checks)
-                                Expanded(
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(right: 4),
-                                    child: _ProgressTile(
-                                      c,
-                                      settled: t >= _settled[c.kind]! && t > 0,
+                              Seal(
+                                _verdict.checks,
+                                size: 96,
+                                onDark: true,
+                                settled: (k) {
+                                  final at = _settled[k];
+                                  if (at == null || t <= 0) return 0;
+                                  return still
+                                      ? (t >= at ? 1 : 0)
+                                      : ((t - at) / 0.04).clamp(0, 1).toDouble();
+                                },
+                              ),
+                              const SizedBox(width: 20),
+                              Expanded(
+                                child: Semantics(
+                                  liveRegion: true,
+                                  child: Text(
+                                    _prompt(t),
+                                    style: T.display.copyWith(
+                                      fontSize: 23,
+                                      letterSpacing: -0.3,
+                                      color: rejected ? accent : Colors.white,
                                     ),
                                   ),
                                 ),
+                              ),
                             ],
                           ),
+                          const SizedBox(height: 8),
                           const SizedBox(height: 10),
                           Text(
                             'Gambar kamera hanya ada di memori perangkat dan tidak disimpan.',
@@ -214,42 +213,6 @@ class _ScanPageState extends State<ScanPage> with SingleTickerProviderStateMixin
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-class _ProgressTile extends StatelessWidget {
-  const _ProgressTile(this.check, {required this.settled});
-  final VerificationCheck check;
-  final bool settled;
-
-  @override
-  Widget build(BuildContext context) {
-    final result = check.result;
-    final show = settled && result != CheckResult.skipped;
-    final color = switch (result) {
-      CheckResult.fail => C.failOnInk,
-      CheckResult.review => C.warnOnInk,
-      _ => C.lapisLight,
-    };
-    return Semantics(
-      label: show
-          ? '${check.kind.label}: ${result == CheckResult.pass
-                ? 'lulus'
-                : result == CheckResult.fail
-                ? 'gagal'
-                : 'perlu tinjau'}'
-          : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        height: 34,
-        decoration: BoxDecoration(
-          color: show ? color : C.inkRaised,
-          borderRadius: BorderRadius.circular(3),
-          border: Border.all(color: show ? color : C.inkLine),
-        ),
-        child: show ? Icon(result.icon, size: 17, color: C.ink) : null,
       ),
     );
   }

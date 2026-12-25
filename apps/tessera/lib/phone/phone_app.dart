@@ -161,6 +161,23 @@ class _Home extends StatelessWidget {
     if (next != null) onScenario(next);
   }
 
+  /// One sentence about this person's own rhythm, from the week shown above it.
+  static String _habit(List<WorkDay> days, int startMinute) {
+    final arrivals = [
+      for (final d in days)
+        if (d.checkIn case final t?) t.hour * 60 + t.minute,
+    ];
+    if (arrivals.isEmpty) return 'Belum ada absen pekan lalu.';
+    final mean = (arrivals.reduce((a, b) => a + b) / arrivals.length).round();
+    final early = startMinute - mean;
+    final when = early > 0
+        ? '$early menit sebelum sif dimulai'
+        : early == 0
+        ? 'tepat saat sif dimulai'
+        : '${-early} menit setelah sif dimulai';
+    return 'Rata-rata kamu masuk pukul ${minuteOfDay(mean)}, $when.';
+  }
+
   static String _countdown(Duration d) {
     final late = d.isNegative;
     final s = d.inSeconds.abs();
@@ -202,19 +219,42 @@ class _Home extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 26),
-                        Text(
-                          '${greeting(now)}, ${me.firstName}.',
-                          style: T.body.copyWith(fontSize: 17, color: C.onInk),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          counted == null ? hms(now) : 'Masuk ${hm(ws.localTime(counted.at))}',
-                          style: T.display.copyWith(
-                            fontSize: 44,
-                            letterSpacing: -1.4,
-                            color: Colors.white,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${greeting(now)}, ${me.firstName}.',
+                                    style: T.body.copyWith(fontSize: 17, color: C.onInk),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      counted == null
+                                          ? hms(now)
+                                          : 'Masuk ${hm(ws.localTime(counted.at))}',
+                                      style: T.display.copyWith(
+                                        fontSize: 44,
+                                        letterSpacing: -1.4,
+                                        color: Colors.white,
+                                        fontFeatures: const [FontFeature.tabularFigures()],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            // Today's token stays empty until an attempt lays its tiles.
+                            Seal(
+                              mine.firstOrNull?.verdict.checks ?? const [],
+                              size: 76,
+                              onDark: true,
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 6),
                         Row(
@@ -263,8 +303,13 @@ class _Home extends StatelessWidget {
                     ),
                     const Divider(height: 28),
                     const Text('Lima hari kerja terakhir', style: T.strong),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 14),
                     _Week(store.history(me.code).take(5).toList()),
+                    const SizedBox(height: 16),
+                    Text(
+                      _habit(store.history(me.code).take(5).toList(), me.shift.startMinute),
+                      style: T.body,
+                    ),
                   ],
                 ),
               ),
@@ -574,6 +619,8 @@ class _HistoryPage extends StatelessWidget {
                 onTap: () => _push(context, ReceiptPage(record: a)),
                 child: Row(
                   children: [
+                    Seal(a.verdict.checks, size: 38),
+                    const SizedBox(width: 12),
                     Expanded(child: TwoLine('${shortDate(a.at)}, ${hm(a.at)}', a.verdict.headline)),
                     const SizedBox(width: 8),
                     Text(
